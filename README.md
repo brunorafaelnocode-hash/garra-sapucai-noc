@@ -1,98 +1,90 @@
-# GARRA Sapucaí NOC v2.0
+# GARRA Sapucaí NOC v2.0 — Operação Sapucaí (300 câmeras)
 
-Painel web **mobile-first** de engenharia e logística de campo para implantação de **300 câmeras** na Marquês de Sapucaí.
-
-- **Instalação:** 60 dias
-- **Desmobilização:** 15 dias (conferência patrimonial, meta perda zero)
-- **Hospedagem:** estática, zero-server-cost (Vercel + GitHub)
+Painel web **mobile-first**, estático e sem custo de servidor para engenharia e logística de campo da implantação de 300 pontos CFTV na Marquês de Sapucaí. Instalação em **60 dias**; desmobilização em **15 dias** com conferência patrimonial e meta **perda zero**.
 
 ## Stack
 
-- HTML5 semântico
-- Tailwind CSS via CDN
-- JavaScript Vanilla (ES6+)
-- Sem build server-side
+- HTML5 semântico (`index.html` — arquivo original, mantido integralmente)
+- Tailwind CSS via CDN + `styles.css`
+- JavaScript Vanilla ES6+ (`app.js`) e base demo (`demo-data.js`)
+- Persistência automática em `localStorage` (`garra_sapucai_noc_v2`)
+- Deploy estático na Vercel (`vercel.json`: `{ "cleanUrls": true }`)
 
-## Funcionalidades
+## Fluxo de staging em bancada (60 dias)
 
-### Matriz Híbrida de Pontos CFTV
-Cadastro e edição com categorias:
-- **IP PoE:** Switch gerenciável, porta, VLAN, consumo PoE
-- **IP Fibra:** Conversor/SFP, caixa hermética, fibra/par, switch/OLT
-- **DVR Multi-HD:** Coaxial/Balun, NVR/DVR, canal, comprimento
+Cada equipamento passa obrigatoriamente pelo checklist antes da liberação para campo:
 
-Campos comuns: ID do ponto, nome, setor, status, IP, subnet, MAC, número de série, responsável, observações.
+1. Firmware atualizado
+2. Senha padrão alterada
+3. Codec H.265 / H.265+ configurado
+4. Etiqueta física com ID + IP + Setor + Canal colada
 
-### Trava Anti-Colisão Inteligente
-Bloqueio automático no formulário em caso de duplicidade de:
-- Endereço IP na mesma subnet
-- Endereço MAC
-- Número de Série
-- ID do Ponto
-- Canal no mesmo NVR/DVR (categoria DVR Multi-HD)
+O painel bloqueia a liberação enquanto houver item pendente e mantém o pipeline de status em um toque: **Staging/Bancada → Instalada em Campo → Online/Validada em VMS → Falha/Alerta → Recolhida**. Alertas no dashboard indicam staging incompleto e inconsistências de planta.
 
-A validação também é aplicada na importação de JSON.
+## Prevenção de conflito de IP, serial e canal
 
-### Pipeline de Ciclo de Vida
-Status em 1 toque:
-- Staging / Bancada
-- Instalada em Campo
-- Online / Validada em VMS
-- Falha / Alerta
-- Recolhida (Desmobilização)
+A trava anti-colisão atua no cadastro, na edição e na importação de backup, bloqueando:
 
-### Checklist de Bancada (Staging)
-Itens obrigatórios por equipamento antes de liberar para campo:
-- Firmware atualizado
-- Senha padrão alterada
-- Codec H.265 / H.265+ configurado
-- Etiqueta física ID+IP+Setor+Canal colada
+- **ID do ponto** duplicado
+- **Número de série** duplicado
+- **IP** duplicado na mesma subnet (exceto câmera coaxial DVR Multi-HD, que compartilha o IP do gravador)
+- **MAC** duplicado
+- **Canal exato** já ocupado no mesmo NVR/DVR
 
-### Calculadora de Engenharia CFTV
-- **Banda Agregada:** Mbps total por codec (H.264/H.265), resolução e FPS
-- **Storage:** TB necessários com margem técnica configurável (+15% padrão para RAID/FS)
-- **PoE Budget:** Watts totais vs. capacidade do switch com alerta de margem de segurança
+Formatos IPv4 e MAC são validados. Gravadores oficiais da planta: **NVR-01** (`10.20.0.11`), **NVR-02** (`10.20.0.12`) e **DVR-01** (`10.20.0.21`). O ponto `CAM-S12-021` gera alerta explícito por referenciar `NVR-03`, fora da planta.
 
-### Persistência e Portabilidade Data-First
-- Salvamento automático em `LocalStorage`
-- Dados de demonstração realistas carregáveis com 1 clique
-- Backup/restauração em JSON
-- Exportação em CSV
+## Suporte híbrido (matriz CFTV)
 
-## Uso local
+| Categoria | Infraestrutura rastreada |
+| --- | --- |
+| **IP PoE** | Switch gerenciável, porta, VLAN, consumo PoE (W) e orçamento do switch |
+| **Fibra Óptica** | Conversor de mídia/SFP, caixa hermética, par de fibra e switch/OLT de acesso |
+| **DVR Multi-HD** | Cabo coaxial/Balun, NVR/DVR, canal e comprimento de cabo |
 
-Abra `index.html` em um navegador moderno, ou sirva a pasta com qualquer servidor estático:
+Cadastro e edição cobrem ID, nome, setor, status, IP, subnet, MAC, serial, responsável e observações.
 
-```bash
-# Python
-python -m http.server 8080
+## Rastreabilidade de desmobilização (15 dias)
 
-# Node (npx)
-npx serve .
-```
+- Conferência patrimonial por item, com marcação **conferido/recolhido**, data e responsável
+- Filtros por **pendentes**, **recolhidas** e **todos**
+- Indicador de perda zero: só é considerado concluído quando todo o patrimônio foi conferido
+- Status recolhida integrado ao pipeline e aos KPIs do dashboard
 
-## Deploy na Vercel
+## Calculadora de engenharia
 
-1. Repositório no GitHub conectado à Vercel
+- **Banda agregada:** estimativa em Mbps por codec (H.264/H.265), resolução e FPS
+- **Storage:** TB por período e horas de gravação, com **overhead de 15%** para RAID/sistema de arquivos
+- **PoE budget:** Watts consumidos versus capacidade do switch, com alerta de margem de segurança
+
+## Portabilidade de dados
+
+- Base de demonstração realista carregável com 1 clique
+- Backup/restauração em JSON (com revalidação anti-colisão na importação)
+- Exportação em CSV com BOM UTF-8
+- Reset local com confirmação
+
+## Deploy
+
+Repositório pronto para importar na Vercel:
+
+1. Importar `brunorafaelnocode-hash/garra-sapucai-noc`
 2. Framework preset: **Other**
-3. Build command: *(vazio)*
-4. Output directory: `.`
+3. Build command: *(vazio)* — Output directory: `.`
+4. `vercel.json` já define `cleanUrls: true`
 
-O projeto é 100% estático; não requer build.
+Abra `index.html` diretamente ou sirva a pasta com `python -m http.server 8080`.
 
 ## Estrutura
 
-```text
-.
-├── index.html      # UI principal (HTML semântico)
-├── styles.css      # Complementos visuais ao Tailwind
-├── app.js          # Lógica, validações, persistência, exportação
-├── demo-data.js    # Dados de demonstração realistas
-└── README.md
+```
+index.html      UI original (inalterada)
+styles.css      complementos visuais e responsividade
+app.js          regras de negócio, persistência, validações e exportação
+demo-data.js    dados de demonstração
+vercel.json     configuração de deploy estático
+README.md       documentação técnica executiva
 ```
 
-## Observações
+---
 
-- Os dados ficam no navegador do usuário (LocalStorage). Use backup JSON para portabilidade.
-- O cálculo de banda é estimativa por bitrate típico; valide com o fabricante/modelo real.
-- Nenhum dado é enviado a servidores externos, exceto o CDN do Tailwind. Para ambiente offline/air-gapped, substitua por build local do Tailwind.
+**Bruno Rafael (BrasilGuard Sistemas)**
