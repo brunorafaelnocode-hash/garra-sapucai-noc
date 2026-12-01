@@ -87,4 +87,4 @@ README.md       documentação técnica executiva
 
 ---
 
-**Bruno Rafael (BrasilGuard Sistemas)**
+**BRafaelS - Brasilguard Sistemas**
