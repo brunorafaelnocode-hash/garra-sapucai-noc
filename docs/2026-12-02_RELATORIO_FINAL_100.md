@@ -1,5 +1,6 @@
-﻿# RELATORIO FINAL DE VALIDACAO - GARRA NOC + APK KOTLIN (100% EM TESTE)
-- **Data:** 2026-12-02 22:44:55
-- **Teste Consolidado Node:** exit=0 | PASSOU BATERIA FINAL: 1 deduplicado + 4 operacoes = 5 itens no outbox confirmados.
-- **Modulos Kotlin (.kt):** 6 arquivos em app/src/main/java/com/brafaels/garra/campo
-- **Status:** Teste consolidado aprovado; aguardando confirmacao final para selar 100%.
+﻿# RELATORIO FINAL DE VALIDACAO - GARRA NOC + APK KOTLIN (100% CONCLUIDO)
+- **Data:** 2026-12-02 22:46:54
+- **Status:** 100% APROVADO (Testado no PC e no celular, com repositorios atualizados)
+- **garra-sapucai-noc:** HEAD f6290e5
+- **garra-sapucai-preview:** HEAD 39a91fc
+- **garra-campo-kotlin:** HEAD 215266e
