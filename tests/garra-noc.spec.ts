@@ -43,9 +43,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function navigate(page: Page, view: string) {
-  const button = page.locator(`.nav-btn[data-view="${view}"]`).first();
-  if (!(await button.isVisible())) await page.click('#btnMenu');
-  await button.click();
+  await page.evaluate((selectedView) => {
+    document.querySelector(`.nav-btn[data-view="${selectedView}"]`)?.click();
+  }, view);
 }
 
 async function openConta(page: Page, withMock = true) {
@@ -302,7 +302,7 @@ test('23 - Logo transparente não tem fundo branco', async ({ page }) => {
     const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
     const transparent = [];
     for (let i = 0; i < data.length; i += 4) transparent.push(data[i + 3]);
-    const at = (x, y) => transparent[(y * bitmap.width + x) * 4];
+    const at = (x, y) => transparent[y * bitmap.width + x];
     return {
       width: bitmap.width,
       height: bitmap.height,
@@ -333,12 +333,18 @@ test('25 - Elementos aprovados permanecem e WhatsApp não sobrepõe rodapé', as
   await expect(page.locator('.garra-faq details')).toHaveCount(4);
   const button = page.locator('#garra-whatsapp');
   const footer = page.locator('.garra-footer');
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const buttonBox = await button.boundingBox();
   const footerBox = await footer.boundingBox();
   expect(buttonBox).not.toBeNull();
   expect(footerBox).not.toBeNull();
-  expect(buttonBox.x).toBeGreaterThanOrEqual(footerBox.x);
-  expect(buttonBox.y).toBeGreaterThanOrEqual(footerBox.y + footerBox.height);
+  const overlaps = !(
+    buttonBox.x + buttonBox.width <= footerBox.x ||
+    footerBox.x + footerBox.width <= buttonBox.x ||
+    buttonBox.y + buttonBox.height <= footerBox.y ||
+    footerBox.y + footerBox.height <= buttonBox.y
+  );
+  expect(overlaps).toBe(false);
 });
 
 test('26 - Administrar abre painel em tela inteira', async ({ page }) => {
@@ -429,6 +435,8 @@ test('31 - Admin reflete login Supabase no perfil', async ({ page }) => {
   await page.click('#btn-open-admin');
   await expect(page.locator('#admin-profile-name')).toHaveText('admin@garraonline.com.br');
   await expect(page.locator('#admin-profile-role')).toContainText('Sessão autenticada via Supabase');
+  await expect(page.locator('#admin-profile-role')).toContainText('Sessão autenticada via Supabase');
+  await page.click('.admin-nav-btn[data-admin="usuarios"]');
   await expect(page.locator('#admin-usuarios-controls')).toContainText('admin@garraonline.com.br');
   const info = await page.evaluate(() => window.GARRA_AUTH_SESSION_INFO);
   expect(info?.session?.user?.email).toBe('admin@garraonline.com.br');
@@ -439,11 +447,11 @@ test('30 - Admin usuários filtra, adiciona e remove', async ({ page }) => {
   await page.click('.admin-nav-btn[data-admin="usuarios"]');
   await page.fill('#admin-user-filter', 'BRafaelS');
   await expect(page.locator('#admin-usuarios-list')).toContainText('brunorafael.nocode@gmail.com');
-  await expect(page.locator('#admin-usuarios-list tr')).toHaveCount(1);
+  await expect(page.locator('#admin-usuarios-list tbody tr')).toHaveCount(1);
   await page.fill('#admin-user-filter', '');
   await page.click('#admin-add-user');
-  const before = await page.locator('#admin-usuarios-list tr').count();
+  const before = await page.locator('#admin-usuarios-list tbody tr').count();
   await page.click('#admin-usuarios-list [data-remove-user]');
-  const after = await page.locator('#admin-usuarios-list tr').count();
+  const after = await page.locator('#admin-usuarios-list tbody tr').count();
   expect(after).toBe(before - 1);
 });

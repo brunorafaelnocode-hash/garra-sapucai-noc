@@ -46,14 +46,21 @@
     const target = document.getElementById(targetId);
     if (!node || !target || node.parentElement === target) return;
     if (!movedNodes.has(node)) {
-      movedNodes.set(node, { parent: node.parentElement, next: node.nextSibling });
+      movedNodes.set(node, {
+        parent: node.parentElement,
+        next: node.nextSibling,
+        className: node.className
+      });
     }
+    if (node.id === "view-pontos") node.classList.remove("hidden");
     target.appendChild(node);
   }
 
   function restoreMovedNodes() {
     for (const [node, origin] of movedNodes.entries()) {
       origin.parent?.insertBefore(node, origin.next);
+      if (node.classList.contains("view")) node.classList.add("hidden");
+      node.className = origin.className;
     }
     movedNodes.clear();
   }
