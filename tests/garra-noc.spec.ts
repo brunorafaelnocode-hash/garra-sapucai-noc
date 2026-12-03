@@ -414,7 +414,6 @@ test('29 - Admin mantém integridade dos módulos e volta ao início', async ({ 
   await page.fill('#fSerial', 'SN-ADMIN-001');
   await page.click('#pointForm button[type="submit"]');
   await expect(page.locator('#toast')).toContainText('Ponto cadastrado');
-  await page.keyboard.press('Escape');
   await page.click('.admin-nav-btn[data-admin="os"]');
   await page.fill('#garra-quick-form input[name="titulo"]', 'OS-ADMIN-001');
   await page.fill('#garra-quick-form input[name="extra"]', 'Nova Iguacu');
