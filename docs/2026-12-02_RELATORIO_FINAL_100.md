@@ -1,5 +1,5 @@
 ﻿# RELATORIO FINAL DE VALIDACAO - GARRA NOC + APK KOTLIN (100% EM TESTE)
-- **Data:** 2026-12-02 22:43:24
-- **Teste Consolidado Node:** exit=1 | node:internal/modules/run_main:107 |     triggerUncaughtException( |     ^ | System.Management.Automation.RemoteException | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | System.Management.Automation.RemoteException | 5 !== 4 | System.Management.Automation.RemoteException |     at file:///C:/BGD/garra-sapucai-noc/_test_final_100.mjs:23:8 |     at ModuleJob.run (node:internal/modules/esm/module_job:437:25) |     at async node:internal/modules/esm/loader:639:26 |     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) { |   generatedMessage: true, |   code: 'ERR_ASSERTION', |   actual: 5, |   expected: 4, |   operator: 'strictEqual', |   diff: 'simple' | } | System.Management.Automation.RemoteException | Node.js v24.15.0
+- **Data:** 2026-12-02 22:44:55
+- **Teste Consolidado Node:** exit=0 | PASSOU BATERIA FINAL: 1 deduplicado + 4 operacoes = 5 itens no outbox confirmados.
 - **Modulos Kotlin (.kt):** 6 arquivos em app/src/main/java/com/brafaels/garra/campo
-- **Status:** Aguardando aprovacao final do usuario para consolidar 100%.
+- **Status:** Teste consolidado aprovado; aguardando confirmacao final para selar 100%.
