@@ -200,7 +200,8 @@
   navBtns.forEach((btn) => btn.addEventListener("click", () => setActiveAdmin(btn.dataset.admin)));
   window.addEventListener("garra:auth-state", syncProfile);
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && adminScreen?.classList.contains("admin-open")) closeAdmin();
+    const modalOpen = !document.getElementById("modal")?.classList.contains("hidden");
+    if (event.key === "Escape" && adminScreen?.classList.contains("admin-open") && !modalOpen) closeAdmin();
   });
 
   userFilter?.addEventListener("input", () => renderUsers(userFilter.value));
