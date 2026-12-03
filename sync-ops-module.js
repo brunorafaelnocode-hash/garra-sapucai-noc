@@ -1,75 +1,122 @@
-﻿// Modulo de Operacao Unificada & Sincronia (GARRA NOC <-> APK Kotlin Nativo)
-// Suporta persistencia local + sincronizacao REST/Realtime com Supabase via client_sync_id
-
-export class GarraSyncClient {
-  constructor({ supabaseUrl = "", supabaseAnonKey = "", tenantId = "garra-sapucai" } = {}) {
-    this.supabaseUrl = supabaseUrl.replace(/\/+$/, "");
-    this.supabaseAnonKey = supabaseAnonKey;
-    this.tenantId = tenantId;
-    this.storageKey = `garra_noc_state_${tenantId}`;
+﻿export class GarraSyncClient {
+  constructor(options = {}) {
+    this.supabaseUrl = options.supabaseUrl || "";
+    this.supabaseAnonKey = options.supabaseAnonKey || "";
+    this.tenantId = options.tenantId || "garra-sapucai";
+    this.storageKey = options.storageKey || `garra_sync_state_${this.tenantId}`;
     this.state = this.loadLocalState();
   }
 
   loadLocalState() {
-    try {
-      const raw = localStorage.getItem(this.storageKey);
-      if (raw) return JSON.parse(raw);
-    } catch (_) {}
-    return {
+    const empty = {
+      tenantId: this.tenantId,
+      lastSyncAt: null,
+      outbox: [],
       workOrders: [],
       fleetEvents: [],
       commercialRecords: [],
-      financialEntries: [],
-      outbox: []
+      financialEntries: []
     };
+    try {
+      const raw = globalThis.localStorage?.getItem(this.storageKey);
+      if (!raw) return empty;
+      return { ...empty, ...JSON.parse(raw) };
+    } catch {
+      return empty;
+    }
   }
 
   saveLocalState() {
     try {
-      localStorage.setItem(this.storageKey, JSON.stringify(this.state));
-    } catch (_) {}
+      globalThis.localStorage?.setItem(this.storageKey, JSON.stringify(this.state));
+    } catch {
+      // ignora em ambiente sem storage
+    }
   }
 
-  enqueueOp(table, payload) {
-    const clientSyncId = payload.client_sync_id || `${table}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const record = { ...payload, tenant_id: this.tenantId, client_sync_id: clientSyncId, updated_at: new Date().toISOString() };
-    this.state.outbox.push({ table, record, attempts: 0 });
+  makeSyncId(table) {
+    const rnd = Math.random().toString(36).slice(2, 10);
+    return `${table}_${Date.now()}_${rnd}`;
+  }
+
+  enqueueOp(table, payload = {}) {
+    const clientSyncId = payload.client_sync_id || this.makeSyncId(table);
+    const record = {
+      ...payload,
+      tenant_id: payload.tenant_id || this.tenantId,
+      client_sync_id: clientSyncId,
+      updated_at: payload.updated_at || new Date().toISOString()
+    };
+    const existingIdx = this.state.outbox.findIndex(
+      (item) => item.client_sync_id === clientSyncId || item.record?.client_sync_id === clientSyncId
+    );
+    const op = { table, client_sync_id: clientSyncId, record, attempts: 0 };
+    if (existingIdx >= 0) {
+      this.state.outbox[existingIdx] = op;
+    } else {
+      this.state.outbox.push(op);
+    }
     this.saveLocalState();
     return record;
   }
 
   async flushOutbox(accessToken = "") {
-    if (!this.supabaseUrl || !this.supabaseAnonKey || !this.state.outbox.length) {
-      return { synced: 0, pending: this.state.outbox.length };
+    if (!this.supabaseUrl || !this.supabaseAnonKey) {
+      return { synced: 0, pending: this.state.outbox.length, reason: "missing_supabase_credentials" };
     }
-    const headers = {
-      "Content-Type": "application/json",
-      "apikey": this.supabaseAnonKey,
-      "Prefer": "resolution=merge-duplicates,return=representation"
-    };
-    if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
-
+    const baseUrl = this.supabaseUrl.replace(/\/+$/, "");
     const remaining = [];
     let synced = 0;
 
-    for (const item of this.state.outbox) {
+    for (const op of this.state.outbox) {
       try {
-        const res = await fetch(
-          `${this.supabaseUrl}/rest/v1/${item.table}?on_conflict=client_sync_id`,
-          { method: "POST", headers, body: JSON.stringify(item.record) }
-        );
+        const res = await fetch(`${baseUrl}/rest/v1/${op.table}?on_conflict=client_sync_id`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": this.supabaseAnonKey,
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+          },
+          body: JSON.stringify(op.record)
+        });
         if (res.ok) {
           synced += 1;
         } else {
-          remaining.push({ ...item, attempts: item.attempts + 1 });
+          remaining.push({ ...op, attempts: (op.attempts || 0) + 1 });
         }
-      } catch (_) {
-        remaining.push({ ...item, attempts: item.attempts + 1 });
+      } catch {
+        remaining.push({ ...op, attempts: (op.attempts || 0) + 1 });
       }
     }
 
     this.state.outbox = remaining;
+    if (synced > 0) this.state.lastSyncAt = new Date().toISOString();
     this.saveLocalState();
     return { synced, pending: remaining.length };
+  }
+
+  async pullRecords(table, accessToken = "", limit = 50) {
+    if (!this.supabaseUrl || !this.supabaseAnonKey) {
+      return { ok: false, rows: [], reason: "missing_supabase_credentials" };
+    }
+    const baseUrl = this.supabaseUrl.replace(/\/+$/, "");
+    try {
+      const url = `${baseUrl}/rest/v1/${table}?tenant_id=eq.${encodeURIComponent(this.tenantId)}&order=updated_at.desc&limit=${Number(limit) || 50}`;
+      const res = await fetch(url, {
+        method: "GET",
+        headers: {
+          "apikey": this.supabaseAnonKey,
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
+        }
+      });
+      if (!res.ok) {
+        return { ok: false, rows: [], status: res.status };
+      }
+      const rows = await res.json();
+      return { ok: true, rows: Array.isArray(rows) ? rows : [] };
+    } catch (err) {
+      return { ok: false, rows: [], error: String(err) };
+    }
   }
 }

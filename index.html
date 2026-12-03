@@ -338,6 +338,16 @@
   <div id="garra-sync-status" style="font-size:13px;margin-top:6px;">Fila local pronta (Supabase / Offline-First)</div>
 </section>
 <script type="module" src="./sync-ops-module.js"></script>
+<script type="module">
+  import { createGarraWorkspace } from "./ops-workspace.js";
+  const bar = document.getElementById("garra-ops-sync-bar");
+  if (bar) {
+    const host = document.createElement("div");
+    bar.appendChild(host);
+    createGarraWorkspace().renderInto(host);
+  }
+</script>
 </body>
 </html>
+
 
