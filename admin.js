@@ -144,7 +144,7 @@
 
   function renderUserControls() {
     if (!usersControls) return;
-    const email = window.GARRA_SUPABASE_CLIENT?.auth?._session?.user?.email || "";
+    const email = window.GARRA_AUTH_SESSION?.user?.email || "";
     usersControls.innerHTML = `
       <div class="garra-auth-status">Sessão Supabase: ${esc(email || "não autenticada / chaves não configuradas")}</div>`;
   }

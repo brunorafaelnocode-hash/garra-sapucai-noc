@@ -406,12 +406,12 @@ test('29 - Admin mantém integridade dos módulos e volta ao início', async ({ 
   page.on('dialog', (dialog) => dialog.accept());
   await page.click('#btn-open-admin');
   await page.click('.admin-nav-btn[data-admin="pontos"]');
+  await page.click('#btnNovoPonto');
+  await expect(page.locator('#modal')).toBeVisible();
   await page.fill('#fPointId', 'CAM-ADMIN-001');
   await page.fill('#fNome', 'Painel Administrativo');
   await page.fill('#fPointSetor', 'Setor Admin');
   await page.fill('#fSerial', 'SN-ADMIN-001');
-  await page.click('#btnNovoPonto');
-  await expect(page.locator('#modal')).toBeVisible();
   await page.click('#pointForm button[type="submit"]');
   await expect(page.locator('#toast')).toContainText('Ponto cadastrado');
   await page.keyboard.press('Escape');
