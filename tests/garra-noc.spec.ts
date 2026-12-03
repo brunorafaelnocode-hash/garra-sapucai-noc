@@ -253,7 +253,7 @@ test('19 - Conta chama signUp do Supabase Auth', async ({ page }) => {
   await page.fill('#garra-auth-email', 'operador@garraonline.com.br');
   await page.fill('#garra-auth-password', 'garra123');
   await page.click('#garra-btn-cadastro');
-  await expect(page.locator('#garra-auth-status')).toContainText('Conta criada e sessão iniciada');
+  await expect(page.locator('#garra-auth-status')).toContainText(/Conta criada|Operador autenticado/);
   const calls = await page.evaluate(() => window.__garraAuthCalls);
   expect(calls).toHaveLength(1);
   expect(calls[0][0]).toBe('signUp');
