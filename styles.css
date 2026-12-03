@@ -98,6 +98,10 @@ body::before {
   flex-wrap: wrap;
 }
 
+@media (min-width: 861px) {
+  #btnMenu { display: none; }
+}
+
 .garra-brand {
   display: flex;
   align-items: center;
@@ -436,15 +440,22 @@ body::before {
 .garra-whatsapp:hover { background: #15803d; }
 @media (max-width: 640px) {
   .garra-opening-logo { width: 104px; height: 104px; }
-  .garra-whatsapp { right: 12px; bottom: 12px; padding: 10px 12px; }
-  .garra-admin-whatsapp { bottom: 74px; right: 12px; }
+  .garra-whatsapp { right: 12px; bottom: 16px; padding: 10px 12px; }
+  .garra-admin-whatsapp { bottom: 88px; right: 12px; }
+  body.admin-mode .garra-admin-content { padding-bottom: 126px; }
 }
 
 /* ---------- PAINEL ADMINISTRATIVO EM TELA INTEIRA ---------- */
 body.admin-mode { overflow: hidden; }
 body.admin-mode .garra-shell,
 body.admin-mode #garra-whatsapp { display: none !important; }
-.garra-admin-whatsapp { display: inline-flex; }
+.garra-admin-whatsapp {
+  display: inline-flex;
+  bottom: 84px;
+}
+body.admin-mode .garra-admin-content {
+  padding-bottom: 112px;
+}
 
 .garra-admin {
   position: fixed;

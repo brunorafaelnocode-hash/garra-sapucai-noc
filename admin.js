@@ -22,13 +22,14 @@
   const usersControls = document.getElementById("admin-usuarios-controls");
 
   const LABELS = {
-    visao: ["Visão Geral", "KPIs consolidados da Operação Sapucaí"],
+    visao: ["Dashboard / KPIs", "Indicadores consolidados da Operação Sapucaí"],
     pontos: ["Pontos CFTV", "Cadastro, filtros e checklist de 300 câmeras"],
     os: ["Ordens de Serviço", "OS de campo com fila offline-first"],
     frota: ["Frota & Técnicos", "Eventos de campo, veículos e deslocamento"],
-    comercial: ["Comercial & Financeiro", "Vendas, valores e conciliação"],
+    comercial: ["Comercial", "Vendas e prospecção"],
+    financeiro: ["Financeiro", "Entradas, conciliação e valores"],
     telemetria: ["Sincronia & Telemetria", "Fila, cliente_sync_id e status de envio"],
-    usuarios: ["Usuários & Permissões", "Perfil, sessão e controle de acesso"]
+    usuarios: ["Conta & Permissões", "Sessão, perfil e controle de acesso"]
   };
 
   const USERS_KEY = "garra_admin_users_v1";
@@ -68,7 +69,13 @@
   function moveOpsWorkspace(tab) {
     const controls = document.getElementById("garra-ops-controls");
     if (!controls) return;
-    const targetId = { os: "admin-os-mount", frota: "admin-frota-mount", comercial: "admin-comercial-mount", fila: "admin-telemetria-mount" }[tab];
+    const targetId = {
+      os: "admin-os-mount",
+      frota: "admin-frota-mount",
+      comercial: "admin-comercial-mount",
+      financeiro: "admin-financeiro-mount",
+      fila: "admin-telemetria-mount"
+    }[tab];
     const target = document.getElementById(targetId);
     if (!target) return;
     if (controls.parentElement !== target) {
@@ -171,7 +178,7 @@
     if (subEl) subEl.textContent = LABELS[key][1];
     if (key === "visao") syncDashboardMounts();
     if (key === "pontos") syncDataMounts();
-    if (["os", "frota", "comercial", "telemetria"].includes(key)) syncWorkspaceMounts(key === "telemetria" ? "fila" : key);
+    if (["os", "frota", "comercial", "financeiro", "telemetria"].includes(key)) syncWorkspaceMounts(key === "telemetria" ? "fila" : key);
     if (key === "usuarios") syncUsers();
   }
 

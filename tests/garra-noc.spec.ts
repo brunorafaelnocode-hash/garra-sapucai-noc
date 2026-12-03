@@ -372,19 +372,20 @@ test('26 - Administrar abre painel em tela inteira', async ({ page }) => {
 test('27 - Menu admin tem todos os módulos', async ({ page }) => {
   await page.click('#btn-open-admin');
   const items = await page.locator('.garra-admin-nav button').allInnerTexts();
-  expect(items.some((text) => text.includes('Visão Geral'))).toBe(true);
+  expect(items.some((text) => text.includes('Dashboard / KPIs'))).toBe(true);
   expect(items.some((text) => text.includes('Pontos CFTV'))).toBe(true);
   expect(items.some((text) => text.includes('Ordens de Serviço'))).toBe(true);
   expect(items.some((text) => text.includes('Frota'))).toBe(true);
-  expect(items.some((text) => text.includes('Comercial & Financeiro'))).toBe(true);
+  expect(items.some((text) => text.includes('Comercial'))).toBe(true);
+  expect(items.some((text) => text.includes('Financeiro'))).toBe(true);
   expect(items.some((text) => text.includes('Sincronia & Telemetria'))).toBe(true);
-  expect(items.some((text) => text.includes('Usuários & Permissões'))).toBe(true);
+  expect(items.some((text) => text.includes('Conta & Permissões'))).toBe(true);
   expect(items.some((text) => text.includes('Voltar ao Início / Sair'))).toBe(true);
-  await expect(page.locator('.garra-admin-nav button')).toHaveCount(8);
+  await expect(page.locator('.garra-admin-nav button')).toHaveCount(9);
 });
 
 test('28 - Navegação exclusiva entre abas admin', async ({ page }) => {
-  const keys = ['visao', 'pontos', 'os', 'frota', 'comercial', 'telemetria', 'usuarios'];
+  const keys = ['visao', 'pontos', 'os', 'frota', 'comercial', 'financeiro', 'telemetria', 'usuarios'];
   await page.click('#btn-open-admin');
   for (const key of keys) {
     await page.click(`.admin-nav-btn[data-admin="${key}"]`);
@@ -397,6 +398,7 @@ test('28 - Navegação exclusiva entre abas admin', async ({ page }) => {
     if (key === 'os') await expect(page.locator('#admin-os-mount #garra-ops-controls [data-tab="os"]')).toBeVisible();
     if (key === 'frota') await expect(page.locator('#admin-frota-mount #garra-ops-controls [data-tab="frota"]')).toBeVisible();
     if (key === 'comercial') await expect(page.locator('#admin-comercial-mount #garra-ops-controls [data-tab="comercial"]')).toBeVisible();
+    if (key === 'financeiro') await expect(page.locator('#admin-financeiro-mount #garra-ops-controls [data-tab="financeiro"]')).toBeVisible();
     if (key === 'telemetria') await expect(page.locator('#admin-telemetria-mount #garra-ops-controls [data-tab="fila"]')).toBeVisible();
     if (key === 'usuarios') await expect(page.locator('#admin-usuarios-list .admin-table')).toBeVisible();
   }

@@ -412,13 +412,14 @@
       </div>
 
       <nav class="garra-admin-nav" aria-label="Módulos administrativos">
-        <button type="button" class="admin-nav-btn admin-active" data-admin="visao">Visão Geral (KPIs)</button>
+        <button type="button" class="admin-nav-btn admin-active" data-admin="visao">Dashboard / KPIs</button>
         <button type="button" class="admin-nav-btn" data-admin="pontos">Pontos CFTV (300 Câmeras)</button>
         <button type="button" class="admin-nav-btn" data-admin="os">Ordens de Serviço (OS)</button>
         <button type="button" class="admin-nav-btn" data-admin="frota">Frota & Técnicos de Campo</button>
-        <button type="button" class="admin-nav-btn" data-admin="comercial">Comercial & Financeiro</button>
+        <button type="button" class="admin-nav-btn" data-admin="comercial">Comercial</button>
+        <button type="button" class="admin-nav-btn" data-admin="financeiro">Financeiro</button>
         <button type="button" class="admin-nav-btn" data-admin="telemetria">Sincronia & Telemetria</button>
-        <button type="button" class="admin-nav-btn" data-admin="usuarios">Usuários & Permissões</button>
+        <button type="button" class="admin-nav-btn" data-admin="usuarios">Conta & Permissões</button>
         <button type="button" class="admin-nav-btn" id="admin-back-home">Voltar ao Início / Sair</button>
       </nav>
 
@@ -480,9 +481,17 @@
 
         <section id="admin-comercial" class="admin-panel" aria-labelledby="admin-comercial-title">
           <div class="card">
-            <h3 id="admin-comercial-title">Comercial & Financeiro</h3>
-            <p class="admin-intro">Vendas, valores e registros financeiros do workspace.</p>
+            <h3 id="admin-comercial-title">Comercial</h3>
+            <p class="admin-intro">Vendas, prospecção e registros comerciais do workspace.</p>
             <div id="admin-comercial-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-financeiro" class="admin-panel" aria-labelledby="admin-financeiro-title">
+          <div class="card">
+            <h3 id="admin-financeiro-title">Financeiro</h3>
+            <p class="admin-intro">Entradas, conciliação e valores do workspace.</p>
+            <div id="admin-financeiro-mount"></div>
           </div>
         </section>
 
@@ -496,8 +505,8 @@
 
         <section id="admin-usuarios" class="admin-panel" aria-labelledby="admin-usuarios-title">
           <div class="card">
-            <h3 id="admin-usuarios-title">Usuários & Permissões</h3>
-            <p class="admin-intro">Controle operacional local com integração Supabase Auth.</p>
+            <h3 id="admin-usuarios-title">Conta & Permissões</h3>
+            <p class="admin-intro">Sessão Supabase, perfil e controle operacional de acesso.</p>
             <div id="admin-usuarios-controls"></div>
             <div class="admin-tools" style="margin-top:14px;">
               <input class="garra-input" id="admin-user-filter" placeholder="Filtrar usuários/perfis..." />
