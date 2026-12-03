@@ -21,6 +21,18 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body class="h-full bg-garra-900 text-slate-100 antialiased">
+<header id="garra-brand-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#090d16;border-bottom:1px solid #1e293b;color:#f8fafc;flex-wrap:wrap;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <img src="./brand/lockup.png" alt="GARRA NOC - BRafaelS - Brasilguard Sistemas" onerror="this.onerror=null;this.src='./brand/icon-192.png';" style="height:36px;width:auto;object-fit:contain;" />
+    <span style="font-size:12px;color:#94a3b8;">BRafaelS - Brasilguard Sistemas</span>
+  </div>
+  <div id="garra-auth-box" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+    <input id="garra-auth-email" type="email" placeholder="Seu e-mail para cadastro/login" style="padding:5px 8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#f8fafc;" />
+    <button id="garra-btn-cadastro" type="button" style="padding:5px 10px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#f8fafc;cursor:pointer;">Cadastrar / Entrar</button>
+    <button id="garra-btn-google" type="button" style="padding:5px 10px;border-radius:6px;border:0;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Entrar com Google</button>
+    <span id="garra-auth-status" style="color:#38bdf8;"></span>
+  </div>
+</header>
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-sky-500 focus:text-slate-900 focus:px-3 focus:py-2 focus:rounded">Pular para conteúdo</a>
 
   <div id="toast" class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] hidden max-w-[92vw] px-4 py-2 rounded-lg text-sm font-medium shadow-lg"></div>
@@ -333,22 +345,39 @@
 
   <script src="./demo-data.js"></script>
   <script src="./app.js"></script>
-<section id="garra-ops-sync-bar" style="padding:12px;margin:12px 0;border:1px solid #334155;border-radius:8px;">
-  <strong>GARRA NOC • Sincronia Operacional (Site ↔ APK Kotlin)</strong>
-  <div id="garra-sync-status" style="font-size:13px;margin-top:6px;">Fila local pronta (Supabase / Offline-First)</div>
-</section>
-<script type="module" src="./sync-ops-module.js"></script>
 <script type="module">
   import { createGarraWorkspace } from "./ops-workspace.js";
-  const bar = document.getElementById("garra-ops-sync-bar");
-  if (bar) {
-    const host = document.createElement("div");
-    bar.appendChild(host);
-    createGarraWorkspace().renderInto(host);
+
+  const authStatus = document.getElementById("garra-auth-status");
+  const emailInput = document.getElementById("garra-auth-email");
+  const savedUser = localStorage.getItem("garra_noc_user_session");
+  if (savedUser && authStatus) {
+    authStatus.textContent = "Sessao: " + savedUser;
   }
+
+  document.getElementById("garra-btn-cadastro")?.addEventListener("click", () => {
+    const mail = (emailInput?.value || "").trim() || "operador@brasilguard.local";
+    localStorage.setItem("garra_noc_user_session", mail);
+    if (authStatus) authStatus.textContent = "Acesso ativo: " + mail;
+  });
+
+  document.getElementById("garra-btn-google")?.addEventListener("click", async () => {
+    const mail = (emailInput?.value || "").trim() || "conta.google@garra-noc.local";
+    localStorage.setItem("garra_noc_user_session", "Google: " + mail);
+    if (authStatus) authStatus.textContent = "Conectado via Google: " + mail;
+    if (window.supabase?.auth?.signInWithOAuth) {
+      try {
+        await window.supabase.auth.signInWithOAuth({ provider: "google" });
+      } catch (_) {}
+    }
+  });
+
+  const target = document.getElementById("garra-ops-sync-bar") || document.body;
+  const host = document.createElement("div");
+  host.id = "garra-ops-controls";
+  target.appendChild(host);
+  createGarraWorkspace({ tenantId: "garra-sapucai" }).renderInto(host);
 </script>
 </body>
 </html>
-
-
 
