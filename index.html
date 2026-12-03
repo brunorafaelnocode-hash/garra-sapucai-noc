@@ -9,116 +9,180 @@
 </head>
 <body>
   <div id="garra-flashlight" aria-hidden="true" class="flashlight on"></div>
+  <div id="toast" class="hidden" role="status"></div>
 
   <div class="garra-shell">
     <header class="garra-topbar">
       <div class="garra-brand">
+        <button id="btnMenu" type="button" class="garra-chip" aria-expanded="false" aria-controls="sidebar">Menu</button>
         <img src="./brand/lockup.png" alt="GARRA ON LINE" onerror="this.onerror=null;this.src='./brand/icon-192.png';" />
         <div>
-          <div style="font-size:11px;letter-spacing:0.08em;color:var(--accent);font-weight:700;">OPERAÇÃO SAPUCAÍ • 300 CÂMERAS</div>
-          <div style="font-size:15px;font-weight:700;">GARRA NOC <span style="color:var(--accent);">v2.0</span> <span style="font-size:11px;font-weight:400;color:var(--text-muted);">• BRafaelS - Brasilguard Sistemas</span></div>
+          <div style="font-size:11px;letter-spacing:0.1em;color:var(--accent);font-weight:700;">OPERAÇÃO SAPUCAÍ • 300 CÂMERAS</div>
+          <div style="font-size:14px;font-weight:700;">GARRA NOC v2.0 <span style="font-size:11px;font-weight:400;color:var(--text-muted);">• BRafaelS - Brasilguard Sistemas</span></div>
         </div>
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button id="btn-lamp-mode" type="button" class="garra-chip" title="Alternar 3 niveis: Raio de Sol, Invertida e Desligada">Lanterna: Raio de Sol</button>
-        <button id="btn-theme-toggle" type="button" class="garra-chip" title="Inverter cores Claro / Escuro">Tema: Black Clean</button>
+        <span id="saveIndicator" style="font-size:11px;color:var(--text-muted);">Pronto</span>
+        <button id="btn-lamp-mode" type="button" class="garra-chip">Lanterna: Raio de Sol</button>
+        <button id="btn-theme-toggle" type="button" class="garra-chip">Tema: Black Clean</button>
         <input id="garra-auth-email" type="email" class="garra-input" placeholder="E-mail operador" />
-        <button id="garra-btn-cadastro" type="button" class="garra-chip">Cadastrar / Entrar</button>
+        <button id="garra-btn-cadastro" type="button" class="garra-btn">Cadastrar / Entrar</button>
         <button id="garra-btn-google" type="button" class="garra-btn-primary">Entrar com Google</button>
         <span id="garra-auth-status" style="font-size:12px;color:var(--accent);"></span>
       </div>
     </header>
 
-    <div class="garra-layout">
-      <aside class="garra-sidebar">
-        <div style="font-size:11px;color:var(--text-muted);padding:4px 10px;text-transform:uppercase;letter-spacing:0.06em;">NOC & CFTV</div>
-        <button type="button" class="garra-nav-btn active" data-section="dashboard">Dashboard Geral</button>
-        <button type="button" class="garra-nav-btn" data-section="cftv">Pontos CFTV (300)</button>
-        <button type="button" class="garra-nav-btn" data-section="bancada">Bancada / Staging</button>
-        <div style="font-size:11px;color:var(--text-muted);padding:10px 10px 4px;text-transform:uppercase;letter-spacing:0.06em;">Campo & APK Kotlin</div>
-        <button type="button" class="garra-nav-btn" data-section="campo">OS, Frota, Comercial & Financeiro</button>
+    <section class="garra-hero">
+      <div>
+        <div class="garra-hero-kicker">BLACK CLEAN • OPERAÇÃO & TELEMETRIA DE CAMPO</div>
+        <h1 id="lusion-hero-title" class="garra-hero-title">PRECISÃO EM CADA PONTO.</h1>
+        <p class="garra-hero-sub">
+          Controle operacional do <strong>GARRA NOC v2.0</strong> (Marquês de Sapucaí • 300 câmeras • Garra Online Nova Iguaçu) integrado ao fluxo de campo, OS, frota, comercial, financeiro e sincronia offline-first com <code>client_sync_id</code> e Supabase.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="garra-btn-primary" data-jump-view="pontos">Abrir Pontos CFTV</button>
+          <button type="button" class="garra-btn" data-jump-view="calculadora">Calculadora de Banda</button>
+          <button type="button" class="garra-btn" id="btn-jump-ops">Módulos de Campo (OS / Frota / Sync)</button>
+        </div>
+      </div>
+
+      <div class="garra-orb-stage" id="lusion-orb-stage" title="Movimente o cursor para interagir com o núcleo">
+        <canvas id="lusion-orb-canvas" width="340" height="210" style="width:100%;height:100%;display:block;"></canvas>
+      </div>
+    </section>
+
+    <div class="garra-body">
+      <aside id="sidebar" class="garra-sidebar">
+        <div style="font-size:11px;color:var(--text-muted);padding:4px 10px;text-transform:uppercase;letter-spacing:0.06em;">Módulos NOC</div>
+        <button type="button" class="nav-btn nav-active" data-view="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-view="pontos">Pontos CFTV</button>
+        <button type="button" class="nav-btn" data-view="pipeline">Pipeline</button>
+        <button type="button" class="nav-btn" data-view="staging">Bancada / Staging</button>
+        <button type="button" class="nav-btn" data-view="calculadora">Calculadora</button>
+        <button type="button" class="nav-btn" data-view="desmobilizacao">Desmobilização</button>
+        <button type="button" class="nav-btn" data-view="dados">Dados / Backup</button>
       </aside>
 
       <main class="garra-main">
-        <section id="sec-dashboard" style="display:grid;gap:16px;">
-          <div>
-            <h1 style="margin:0;font-size:20px;">Visão Geral da Operação</h1>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Marquês de Sapucaí • 300 câmeras • 60d instalação + 15d desmobilização • Garra Online Nova Iguaçu</div>
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:20px;">Visão Geral da Operação</h2>
+              <div style="font-size:12px;color:var(--text-muted);">Marquês de Sapucaí • 300 câmeras • 60d instalação + 15d desmobilização</div>
+            </div>
+            <span id="dashUpdated" style="font-size:12px;color:var(--text-muted);"></span>
           </div>
 
-          <div class="garra-kpi-grid">
-            <div class="garra-card">
-              <div style="font-size:11px;color:var(--text-muted);">Câmeras Ativas</div>
-              <div style="font-size:22px;font-weight:700;margin-top:4px;">284 <span style="font-size:13px;color:var(--text-muted);">/ 300</span></div>
-            </div>
-            <div class="garra-card">
-              <div style="font-size:11px;color:var(--text-muted);">Em Bancada / Staging</div>
-              <div style="font-size:22px;font-weight:700;margin-top:4px;color:var(--accent);">12</div>
-            </div>
-            <div class="garra-card">
-              <div style="font-size:11px;color:var(--text-muted);">Manutenção / Alerta</div>
-              <div style="font-size:22px;font-weight:700;margin-top:4px;color:#f59e0b;">4</div>
-            </div>
-            <div class="garra-card">
-              <div style="font-size:11px;color:var(--text-muted);">Sincronia Site ↔ APK</div>
-              <div style="font-size:22px;font-weight:700;margin-top:4px;color:#10b981;">Ativa</div>
-            </div>
-          </div>
+          <div id="kpiGrid" class="garra-kpi-grid" style="margin-top:14px;"></div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
-            <div class="garra-card">
+          <div class="garra-grid-2" style="margin-top:14px;">
+            <div class="card">
               <div style="font-weight:700;font-size:14px;">Distribuição por Status</div>
-              <div class="garra-bars">
-                <div class="garra-bar-row"><span>Online / Ativa</span><div class="garra-bar-track"><div class="garra-bar-fill" style="width:94%;"></div></div><span>284</span></div>
-                <div class="garra-bar-row"><span>Staging</span><div class="garra-bar-track"><div class="garra-bar-fill" style="width:18%;"></div></div><span>12</span></div>
-                <div class="garra-bar-row"><span>Alerta Campo</span><div class="garra-bar-track"><div class="garra-bar-fill" style="width:7%;"></div></div><span>4</span></div>
-              </div>
+              <div id="statusBars"></div>
             </div>
-
-            <div class="garra-card">
+            <div class="card">
               <div style="font-weight:700;font-size:14px;">Distribuição por Categoria</div>
-              <div class="garra-bars">
-                <div class="garra-bar-row"><span>Bullet IP</span><div class="garra-bar-track"><div class="garra-bar-fill" style="width:62%;"></div></div><span>186</span></div>
-                <div class="garra-bar-row"><span>Dome / Setor</span><div class="garra-bar-track"><div class="garra-bar-fill" style="width:28%;"></div></div><span>84</span></div>
-                <div class="garra-bar-row"><span>Speed Dome PTZ</span><div class="garra-bar-track"><div class="garra-bar-fill" style="width:10%;"></div></div><span>30</span></div>
-              </div>
+              <div id="categoryBars"></div>
             </div>
           </div>
 
-          <div class="garra-card">
+          <div class="card" style="margin-top:14px;">
             <div style="font-weight:700;font-size:14px;margin-bottom:8px;">Alertas Operacionais</div>
-            <div style="display:grid;gap:6px;font-size:12px;">
-              <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);display:flex;justify-content:space-between;">
-                <span>Setor 04 • Cam #118 — Link PoE estabilizado após vistoria de campo</span>
-                <span style="color:#10b981;font-weight:600;">Resolvido</span>
-              </div>
-              <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-subtle);display:flex;justify-content:space-between;">
-                <span>Torre Norte • PTZ #07 — Calibração de preset noturno agendada</span>
-                <span style="color:#f59e0b;font-weight:600;">Atenção</span>
-              </div>
-            </div>
+            <div id="alertsList"></div>
           </div>
         </section>
 
-        <section id="garra-ops-sync-bar" class="garra-card">
-          <div style="font-weight:700;font-size:15px;">Operação Integrada Site ↔ APK Kotlin (Offline-First)</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Gerencie OS em campo, Frota, Comercial, Financeiro e fila de sincronia Supabase com deduplicação por <code>client_sync_id</code>.</div>
-          <div id="garra-ops-controls"></div>
+        <!-- VIEW 2: PONTOS CFTV -->
+        <section id="view-pontos" class="view hidden">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;font-size:18px;">Pontos CFTV</h2>
+                <div id="pontosCount" style="font-size:12px;color:var(--text-muted);"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="fBusca" type="search" class="garra-input" placeholder="Buscar código, IP, MAC, local..." />
+                <select id="fStatus" class="garra-input"><option value="">Todos os status</option><option value="STAGING">STAGING</option><option value="INSTALADA">INSTALADA</option><option value="ONLINE">ONLINE</option><option value="FALHA">FALHA</option><option value="RECOLHIDA">RECOLHIDA</option></select>
+                <select id="fCategoria" class="garra-input"><option value="">Todas categorias</option><option value="BULLET">BULLET</option><option value="DOME">DOME</option><option value="PTZ">PTZ</option><option value="LPR">LPR</option></select>
+                <input id="fSetor" type="text" class="garra-input" placeholder="Setor..." />
+              </div>
+            </div>
+            <div id="pontosList" class="garra-grid-2"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PIPELINE -->
+        <section id="view-pipeline" class="view hidden">
+          <div class="card">
+            <h2 style="margin:0 0 10px;font-size:18px;">Pipeline de Implantação</h2>
+            <div id="pipelineFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+            <div id="pipelineList" class="garra-grid-2"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: BANCADA / STAGING -->
+        <section id="view-staging" class="view hidden">
+          <div class="card">
+            <h2 style="margin:0 0 10px;font-size:18px;">Bancada / Staging</h2>
+            <div id="stagingSummary" class="garra-kpi-grid" style="margin-bottom:14px;"></div>
+            <div id="stagingList" class="garra-grid-2"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: CALCULADORA -->
+        <section id="view-calculadora" class="view hidden">
+          <div class="card">
+            <h2 style="margin:0 0 12px;font-size:18px;">Calculadora de Banda & Armazenamento</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <input id="calcCam" type="number" class="garra-input" value="300" min="1" />
+              <select id="calcCodec" class="garra-input"><option value="H.265">H.265</option><option value="H.264">H.264</option></select>
+              <select id="calcRes" class="garra-input"><option value="1080p">1080p</option><option value="4MP">4MP</option><option value="4K">4K</option></select>
+              <input id="calcFps" type="number" class="garra-input" value="15" min="1" max="60" />
+            </div>
+            <div id="calcBandaOut" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: DESMOBILIZACAO -->
+        <section id="view-desmobilizacao" class="view hidden">
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:18px;">Desmobilização (Janela 15 Dias)</h2>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Controle de recolhimento de câmeras, switches PoE, postes e devolução de bancada após o encerramento operacional.</p>
+          </div>
+        </section>
+
+        <!-- VIEW 7: DADOS / BACKUP -->
+        <section id="view-dados" class="view hidden">
+          <div class="card">
+            <h2 style="margin:0 0 8px;font-size:18px;">Dados & Backup Local</h2>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Estado persistido em <code>localStorage</code> (<code>garra_sapucai_noc_v2</code>) com suporte à sincronização via <code>client_sync_id</code>.</p>
+          </div>
+        </section>
+
+        <!-- MODULOS DE CAMPO (OS, FROTA, COMERCIAL, FINANCEIRO, SYNC) -->
+        <section id="garra-ops-sync-bar" class="card">
+          <div style="font-weight:700;font-size:16px;">Operação Integrada Site ↔ APK Kotlin (Offline-First)</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">OS em campo, Frota, Comercial, Financeiro e fila de sincronia Supabase com deduplicação por <code>client_sync_id</code>.</div>
+          <div id="garra-ops-controls" style="margin-top:12px;"></div>
         </section>
       </main>
     </div>
 
     <footer class="garra-footer">
       <span>BRafaelS - Brasilguard Sistemas • GARRA NOC v2.0</span>
-      <span>Arquitetura Offline-First • Supabase + APK Kotlin</span>
+      <span>Visual BLACK CLEAN • Lanterna 3 Níveis • Supabase Offline-First</span>
     </footer>
   </div>
 
+  <script src="./demo-data.js"></script>
+  <script src="./sync-ops-module.js"></script>
+  <script src="./app.js"></script>
   <script type="module">
     import { createGarraWorkspace } from "./ops-workspace.js";
 
-    // 1. Lanterna em 3 niveis (normal = Raio de Sol, inverse = Invertida/Foco Escuro, off = Desligada)
+    // Lanterna em 3 niveis (normal = Raio de Sol, inverse = Invertida, off = Desligada)
     const lampEl = document.getElementById("garra-flashlight");
     const lampBtn = document.getElementById("btn-lamp-mode");
     const lampStates = ["normal", "inverse", "off"];
@@ -140,6 +204,8 @@
     window.addEventListener("pointermove", (e) => {
       lampEl.style.setProperty("--fx", e.clientX + "px");
       lampEl.style.setProperty("--fy", e.clientY + "px");
+      document.documentElement.style.setProperty("--spot-x", e.clientX + "px");
+      document.documentElement.style.setProperty("--spot-y", e.clientY + "px");
     }, { passive: true });
 
     lampBtn?.addEventListener("click", () => {
@@ -148,7 +214,7 @@
     });
     applyLampMode();
 
-    // 2. Botao Black Clean / Light (inversao de cores)
+    // Botao inversao de tema (Black Clean / Claro Invertido)
     const themeBtn = document.getElementById("btn-theme-toggle");
     themeBtn?.addEventListener("click", () => {
       const root = document.documentElement;
@@ -157,7 +223,7 @@
       themeBtn.textContent = next === "light" ? "Tema: Claro Invertido" : "Tema: Black Clean";
     });
 
-    // 3. Cadastro / Login + Google
+    // Cadastro / Login + Google
     const authStatus = document.getElementById("garra-auth-status");
     const emailInput = document.getElementById("garra-auth-email");
     const savedUser = localStorage.getItem("garra_noc_user_session");
@@ -178,44 +244,72 @@
       }
     });
 
-    // 4. Navegacao lateral
-    document.querySelectorAll(".garra-nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".garra-nav-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.getAttribute("data-section");
-        if (target === "campo") {
-          document.getElementById("garra-ops-sync-bar")?.scrollIntoView({ behavior: "smooth" });
-        } else {
-          document.getElementById("sec-dashboard")?.scrollIntoView({ behavior: "smooth" });
-        }
+    // Atalhos de navegacao para views do app.js e modulos de campo
+    document.querySelectorAll("[data-jump-view]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const v = el.getAttribute("data-jump-view");
+        const navBtn = document.querySelector(`.nav-btn[data-view="${v}"]`);
+        if (navBtn) navBtn.click();
+        document.querySelector(".garra-main")?.scrollIntoView({ behavior: "smooth" });
       });
     });
 
-    // 5. Painel operacional completo (OS, Frota, Comercial, Financeiro, Sync)
-    const host = document.getElementById("garra-ops-controls");
-    createGarraWorkspace({ tenantId: "garra-sapucai" }).renderInto(host);
-  </script>
-<script id="garra-spot-raf">
-(() => {
-  let rafId = null;
-  let nextX = null;
-  let nextY = null;
-  window.addEventListener("pointermove", (e) => {
-    nextX = e.clientX + "px";
-    nextY = e.clientY + "px";
-    if (!rafId) {
-      rafId = requestAnimationFrame(() => {
-        if (nextX && nextY) {
-          document.documentElement.style.setProperty("--spot-x", nextX);
-          document.documentElement.style.setProperty("--spot-y", nextY);
-        }
-        rafId = null;
-      });
+    document.getElementById("btn-jump-ops")?.addEventListener("click", () => {
+      document.getElementById("garra-ops-sync-bar")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Nucleo orbital 2D/3D leve estilo Lusion (zero travamento em GT 730)
+    const orbCanvas = document.getElementById("lusion-orb-canvas");
+    if (orbCanvas && orbCanvas.getContext) {
+      const ctx = orbCanvas.getContext("2d");
+      let px = 0.5, py = 0.5, t = 0;
+      window.addEventListener("pointermove", (e) => {
+        px = Math.max(0, Math.min(1, e.clientX / Math.max(1, window.innerWidth)));
+        py = Math.max(0, Math.min(1, e.clientY / Math.max(1, window.innerHeight)));
+      }, { passive: true });
+
+      function drawOrb() {
+        t += 0.015;
+        const w = orbCanvas.width, h = orbCanvas.height;
+        const cx = w * (0.42 + px * 0.16);
+        const cy = h * (0.42 + py * 0.16);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+        ctx.lineWidth = 1.2;
+        [44, 66, 86].forEach((r, idx) => {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, r, r * (0.45 + idx * 0.14), t * (idx % 2 === 0 ? 0.35 : -0.25), 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        const grad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 34);
+        grad.addColorStop(0, "#7dd3fc");
+        grad.addColorStop(0.55, "#2563eb");
+        grad.addColorStop(1, "#090d16");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        const satAngle = t * 1.4;
+        const sx = cx + Math.cos(satAngle) * 66;
+        const sy = cy + Math.sin(satAngle) * 42;
+        ctx.fillStyle = "#e3bb53";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(drawOrb);
+      }
+      drawOrb();
     }
-  }, { passive: true });
-})();
-</script>
+
+    // Monta o workspace operacional real (OS, Frota, Comercial, Financeiro, Sync)
+    const opsHost = document.getElementById("garra-ops-controls");
+    if (opsHost) {
+      createGarraWorkspace({ tenantId: "garra-sapucai" }).renderInto(opsHost);
+    }
+  </script>
 </body>
 </html>
-
