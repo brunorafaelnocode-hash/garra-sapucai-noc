@@ -288,3 +288,162 @@ test('22 - Conta bloqueia formulário inválido sem chamar Supabase', async ({ p
   const calls = await page.evaluate(() => window.__garraAuthCalls);
   expect(calls).toHaveLength(0);
 });
+
+test('23 - Logo transparente não tem fundo branco', async ({ page }) => {
+  const response = await page.request.get('/brand/garra-online-logo.png');
+  expect(response.status()).toBe(200);
+  const info = await page.evaluate(async () => {
+    const response = await fetch('./brand/garra-online-logo.png');
+    const blob = await response.blob();
+    const bitmap = await createImageBitmap(blob);
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext('2d');
+    context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    const transparent = [];
+    for (let i = 0; i < data.length; i += 4) transparent.push(data[i + 3]);
+    const at = (x, y) => transparent[(y * bitmap.width + x) * 4];
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      corners: [at(0, 0), at(bitmap.width - 1, 0), at(0, bitmap.height - 1), at(bitmap.width - 1, bitmap.height - 1)],
+      transparentRatio: transparent.filter((alpha) => alpha === 0).length / transparent.length,
+      maxCornerBox: Math.max(at(0, 0), at(bitmap.width - 1, 0), at(0, bitmap.height - 1), at(bitmap.width - 1, bitmap.height - 1))
+    };
+  });
+  expect(info.corners).toEqual([0, 0, 0, 0]);
+  expect(info.transparentRatio).toBeGreaterThan(0.5);
+  expect(info.maxCornerBox).toBe(0);
+});
+
+test('24 - Interface não exibe BLACK CLEAN', async ({ page }) => {
+  const text = await page.locator('body').innerText();
+  expect(text).not.toContain('BLACK CLEAN');
+  expect(text).not.toContain('Black Clean');
+  await expect(page.locator('#btn-theme-toggle')).toHaveText('Tema: Escuro');
+  await page.click('#btn-theme-toggle');
+  await expect(page.locator('#btn-theme-toggle')).toHaveText('Tema: Claro');
+  const textAfterTheme = await page.locator('body').innerText();
+  expect(textAfterTheme).not.toContain('BLACK CLEAN');
+  expect(textAfterTheme).not.toContain('Black Clean');
+});
+
+test('25 - Elementos aprovados permanecem e WhatsApp não sobrepõe rodapé', async ({ page }) => {
+  await expect(page.locator('#lusion-hero-title')).toHaveText('PRECISÃO EM CADA PONTO.');
+  await expect(page.locator('.garra-faq details')).toHaveCount(4);
+  const button = page.locator('#garra-whatsapp');
+  const footer = page.locator('.garra-footer');
+  const buttonBox = await button.boundingBox();
+  const footerBox = await footer.boundingBox();
+  expect(buttonBox).not.toBeNull();
+  expect(footerBox).not.toBeNull();
+  expect(buttonBox.x).toBeGreaterThanOrEqual(footerBox.x);
+  expect(buttonBox.y).toBeGreaterThanOrEqual(footerBox.y + footerBox.height);
+});
+
+test('26 - Administrar abre painel em tela inteira', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await expect(page.locator('#garra-admin-screen')).toHaveClass(/admin-open/);
+  const root = page.locator('.garra-admin');
+  const styles = await root.evaluate((el) => {
+    const css = getComputedStyle(el);
+    return { display: css.display, width: css.width, minHeight: css.minHeight, flexDirection: css.flexDirection };
+  });
+  expect(styles.display).toBe('flex');
+  expect(styles.width).toBe('1280px');
+  expect(parseInt(styles.minHeight, 10)).toBeGreaterThanOrEqual(720);
+  expect(styles.flexDirection).toBe('row');
+  await expect(page.locator('.garra-admin-sidebar')).toBeVisible();
+  await expect(page.locator('.garra-admin-sidebar')).toContainText('GARRA ON LINE');
+  await expect(page.locator('.garra-admin-sidebar')).toContainText('Operador GARRA');
+  await expect(page.locator('.garra-admin-sidebar')).toContainText('BRafaelS');
+  await expect(page.locator('#garra-whatsapp')).toBeHidden();
+  await expect(page.locator('#garra-admin-whatsapp')).toBeVisible();
+  const home = page.locator('.garra-shell');
+  await expect(home).toBeHidden();
+});
+
+test('27 - Menu admin tem todos os módulos', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  const items = await page.locator('.garra-admin-nav button').allInnerTexts();
+  expect(items.some((text) => text.includes('Visão Geral'))).toBe(true);
+  expect(items.some((text) => text.includes('Pontos CFTV'))).toBe(true);
+  expect(items.some((text) => text.includes('Ordens de Serviço'))).toBe(true);
+  expect(items.some((text) => text.includes('Frota'))).toBe(true);
+  expect(items.some((text) => text.includes('Comercial & Financeiro'))).toBe(true);
+  expect(items.some((text) => text.includes('Sincronia & Telemetria'))).toBe(true);
+  expect(items.some((text) => text.includes('Usuários & Permissões'))).toBe(true);
+  expect(items.some((text) => text.includes('Voltar ao Início / Sair'))).toBe(true);
+  await expect(page.locator('.garra-admin-nav button')).toHaveCount(8);
+});
+
+test('28 - Navegação exclusiva entre abas admin', async ({ page }) => {
+  const keys = ['visao', 'pontos', 'os', 'frota', 'comercial', 'telemetria', 'usuarios'];
+  await page.click('#btn-open-admin');
+  for (const key of keys) {
+    await page.click(`.admin-nav-btn[data-admin="${key}"]`);
+    await expect(page.locator(`#admin-${key}`)).toBeVisible();
+    await expect(page.locator(`#admin-${key}`)).toHaveClass(/admin-active/);
+    for (const other of keys.filter((item) => item !== key)) {
+      await expect(page.locator(`#admin-${other}`)).toBeHidden();
+    }
+    if (key === 'pontos') await expect(page.locator('#admin-pontos-mount #view-pontos')).toBeVisible();
+    if (key === 'os') await expect(page.locator('#admin-os-mount #garra-ops-controls [data-tab="os"]')).toBeVisible();
+    if (key === 'frota') await expect(page.locator('#admin-frota-mount #garra-ops-controls [data-tab="frota"]')).toBeVisible();
+    if (key === 'comercial') await expect(page.locator('#admin-comercial-mount #garra-ops-controls [data-tab="comercial"]')).toBeVisible();
+    if (key === 'telemetria') await expect(page.locator('#admin-telemetria-mount #garra-ops-controls [data-tab="fila"]')).toBeVisible();
+    if (key === 'usuarios') await expect(page.locator('#admin-usuarios-list .admin-table')).toBeVisible();
+  }
+});
+
+test('29 - Admin mantém integridade dos módulos e volta ao início', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.click('#btn-open-admin');
+  await page.click('.admin-nav-btn[data-admin="pontos"]');
+  await page.fill('#fPointId', 'CAM-ADMIN-001');
+  await page.fill('#fNome', 'Painel Administrativo');
+  await page.fill('#fPointSetor', 'Setor Admin');
+  await page.fill('#fSerial', 'SN-ADMIN-001');
+  await page.click('#btnNovoPonto');
+  await expect(page.locator('#modal')).toBeVisible();
+  await page.click('#pointForm button[type="submit"]');
+  await expect(page.locator('#toast')).toContainText('Ponto cadastrado');
+  await page.keyboard.press('Escape');
+  await page.click('.admin-nav-btn[data-admin="os"]');
+  await page.fill('#garra-quick-form input[name="titulo"]', 'OS-ADMIN-001');
+  await page.fill('#garra-quick-form input[name="extra"]', 'Nova Iguacu');
+  await page.click('#garra-quick-form button[type="submit"]');
+  await expect(page.locator('#admin-os-mount')).toContainText('work_orders');
+  await page.click('#admin-back-home');
+  await expect(page.locator('#garra-admin-screen')).not.toHaveClass(/admin-open/);
+  await expect(page.locator('.garra-shell')).toBeVisible();
+  await expect(page.locator('#garra-whatsapp')).toBeVisible();
+});
+
+test('31 - Admin reflete login Supabase no perfil', async ({ page }) => {
+  await openConta(page);
+  await page.fill('#garra-auth-email', 'admin@garraonline.com.br');
+  await page.fill('#garra-auth-password', 'garra123');
+  await page.click('#garra-btn-login');
+  await expect(page.locator('#garra-auth-status')).toContainText('Operador autenticado');
+  await page.click('#btn-open-admin');
+  await expect(page.locator('#admin-profile-name')).toHaveText('admin@garraonline.com.br');
+  await expect(page.locator('#admin-profile-role')).toContainText('Sessão autenticada via Supabase');
+  await expect(page.locator('#admin-usuarios-controls')).toContainText('admin@garraonline.com.br');
+  const info = await page.evaluate(() => window.GARRA_AUTH_SESSION_INFO);
+  expect(info?.session?.user?.email).toBe('admin@garraonline.com.br');
+});
+
+test('30 - Admin usuários filtra, adiciona e remove', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await page.click('.admin-nav-btn[data-admin="usuarios"]');
+  await page.fill('#admin-user-filter', 'BRafaelS');
+  await expect(page.locator('#admin-usuarios-list')).toContainText('brunorafael.nocode@gmail.com');
+  await expect(page.locator('#admin-usuarios-list tr')).toHaveCount(1);
+  await page.fill('#admin-user-filter', '');
+  await page.click('#admin-add-user');
+  const before = await page.locator('#admin-usuarios-list tr').count();
+  await page.click('#admin-usuarios-list [data-remove-user]');
+  const after = await page.locator('#admin-usuarios-list tr').count();
+  expect(after).toBe(before - 1);
+});

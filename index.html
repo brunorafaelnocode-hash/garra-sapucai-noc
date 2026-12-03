@@ -40,15 +40,16 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="saveIndicator" style="font-size:11px;color:var(--text-muted);">Pronto</span>
         <button id="btn-lamp-mode" type="button" class="garra-chip">Lanterna: Raio de Sol</button>
-        <button id="btn-theme-toggle" type="button" class="garra-chip">Tema: Black Clean</button>
+        <button id="btn-theme-toggle" type="button" class="garra-chip">Tema: Escuro</button>
         <button type="button" class="nav-btn garra-btn garra-header-account" data-view="conta">Conta / Login Google</button>
+        <button id="btn-open-admin" type="button" class="garra-btn-primary">Administrar</button>
       </div>
     </header>
 
     <section class="garra-hero">
       <div>
         <img class="garra-opening-logo" src="./brand/garra-online-logo.png" alt="Logo oficial da GARRA ON LINE" width="512" height="512" />
-        <div class="garra-hero-kicker">BLACK CLEAN • OPERAÇÃO & TELEMETRIA DE CAMPO</div>
+        <div class="garra-hero-kicker">OPERAÇÃO & TELEMETRIA DE CAMPO</div>
         <h1 id="lusion-hero-title" class="garra-hero-title">PRECISÃO EM CADA PONTO.</h1>
         <p class="garra-hero-sub">
           Controle operacional do <strong>GARRA NOC v2.0</strong> (Marquês de Sapucaí • 300 câmeras • Garra Online Nova Iguaçu) integrado ao fluxo de campo, OS, frota, comercial, financeiro e sincronia offline-first com <code>client_sync_id</code> e Supabase.
@@ -238,12 +239,13 @@
     </section>
 
     <footer class="garra-footer">
-      <span>BRafaelS - Brasilguard Sistemas • GARRA NOC v2.0</span>
-      <span>Visual BLACK CLEAN • Lanterna 3 Níveis • Supabase Offline-First</span>
+      <span><strong class="signature-b">B</strong><strong class="signature-r">R</strong><strong class="signature-s">S</strong> - Brasilguard Sistemas • GARRA NOC v2.0</span>
+      <span>Lanterna 3 Níveis • Supabase Offline-First</span>
     </footer>
   </div>
 
   <a id="garra-whatsapp" class="garra-whatsapp" href="https://wa.me/?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20da%20GARRA%20ON%20LINE%20sobre%20a%20Opera%C3%A7%C3%A3o%20Sapuca%C3%AD." target="_blank" rel="noopener noreferrer" aria-label="Falar com a GARRA ON LINE no WhatsApp">Falar no WhatsApp</a>
+  <a id="garra-admin-whatsapp" class="garra-whatsapp garra-admin-whatsapp hidden" href="https://wa.me/?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20da%20GARRA%20ON%20LINE%20sobre%20a%20Opera%C3%A7%C3%A3o%20Sapuca%C3%AD." target="_blank" rel="noopener noreferrer" aria-label="Falar com a GARRA ON LINE no WhatsApp">Falar no WhatsApp</a>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -276,6 +278,7 @@
   <script src="./sync-ops-module.js" type="module"></script>
   <script src="./app.js"></script>
   <script src="./auth.js" type="module"></script>
+  <script src="./admin.js" defer></script>
   <script type="module">
     import { createGarraWorkspace } from "./ops-workspace.js";
 
@@ -311,13 +314,13 @@
     });
     applyLampMode();
 
-    // Botao inversao de tema (Black Clean / Claro Invertido)
+    // Alternancia clara/escura sem rotulo de tema antigo
     const themeBtn = document.getElementById("btn-theme-toggle");
     themeBtn?.addEventListener("click", () => {
       const root = document.documentElement;
       const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       root.setAttribute("data-theme", next);
-      themeBtn.textContent = next === "light" ? "Tema: Claro Invertido" : "Tema: Black Clean";
+      themeBtn.textContent = next === "light" ? "Tema: Claro" : "Tema: Escuro";
     });
 
     // Atalhos de navegacao para views do app.js e modulos de campo
@@ -392,6 +395,121 @@
       }).renderInto(opsHost);
     }
   </script>
+  <!-- PAINEL ADMINISTRATIVO EM TELA INTEIRA -->
+  <div id="garra-admin-screen" class="garra-admin" role="application" aria-label="Painel administrativo GARRA ON LINE">
+    <aside class="garra-admin-sidebar">
+      <div class="garra-admin-brand">
+        <img src="./brand/garra-online-logo.png" alt="Logo transparente da GARRA ON LINE" width="512" height="512" />
+        <div>
+          <div class="garra-admin-brand-title">GARRA ON LINE</div>
+          <div class="garra-admin-brand-sub">Administração</div>
+        </div>
+      </div>
+
+      <div class="garra-admin-profile">
+        <div class="garra-admin-profile-name" id="admin-profile-name">Operador GARRA</div>
+        <div class="garra-admin-profile-role" id="admin-profile-role">Sessão: verificar Conta / Login</div>
+      </div>
+
+      <nav class="garra-admin-nav" aria-label="Módulos administrativos">
+        <button type="button" class="admin-nav-btn admin-active" data-admin="visao">Visão Geral (KPIs)</button>
+        <button type="button" class="admin-nav-btn" data-admin="pontos">Pontos CFTV (300 Câmeras)</button>
+        <button type="button" class="admin-nav-btn" data-admin="os">Ordens de Serviço (OS)</button>
+        <button type="button" class="admin-nav-btn" data-admin="frota">Frota & Técnicos de Campo</button>
+        <button type="button" class="admin-nav-btn" data-admin="comercial">Comercial & Financeiro</button>
+        <button type="button" class="admin-nav-btn" data-admin="telemetria">Sincronia & Telemetria</button>
+        <button type="button" class="admin-nav-btn" data-admin="usuarios">Usuários & Permissões</button>
+        <button type="button" class="admin-nav-btn" id="admin-back-home">Voltar ao Início / Sair</button>
+      </nav>
+
+      <div class="garra-admin-sidebar-footer">
+        <span><strong class="signature-b">B</strong><strong class="signature-r">R</strong><strong class="signature-s">S</strong> - Brasilguard Sistemas</span>
+      </div>
+    </aside>
+
+    <main class="garra-admin-main">
+      <header class="garra-admin-header">
+        <div>
+          <h2 id="admin-section-title">Visão Geral</h2>
+          <p id="admin-section-sub">KPIs consolidados da Operação Sapucaí</p>
+        </div>
+        <button id="admin-close" type="button" class="garra-btn">Voltar ao Início</button>
+      </header>
+
+      <div class="garra-admin-content">
+        <section id="admin-visao" class="admin-panel admin-active" aria-labelledby="admin-section-title">
+          <div class="card">
+            <h3>Indicadores operacionais</h3>
+            <p class="admin-intro">Painel em tela cheia com os KPIs reais do módulo NOC.</p>
+            <div id="admin-kpi-mount"></div>
+          </div>
+          <div class="card">
+            <h3>Status por categoria</h3>
+            <div id="admin-status-mount"></div>
+            <div id="admin-category-mount"></div>
+          </div>
+          <div class="card">
+            <h3>Alertas</h3>
+            <div id="admin-alerts-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-pontos" class="admin-panel" aria-labelledby="admin-pontos-title">
+          <div class="card">
+            <h3 id="admin-pontos-title">Pontos CFTV — 300 Câmeras</h3>
+            <p class="admin-intro">Cadastro, filtros, pipeline e staging do módulo existente.</p>
+            <div id="admin-pontos-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-os" class="admin-panel" aria-labelledby="admin-os-title">
+          <div class="card">
+            <h3 id="admin-os-title">Ordens de Serviço (OS)</h3>
+            <p class="admin-intro">Fila offline-first e OS do workspace de campo.</p>
+            <div id="admin-os-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-frota" class="admin-panel" aria-labelledby="admin-frota-title">
+          <div class="card">
+            <h3 id="admin-frota-title">Frota & Técnicos de Campo</h3>
+            <p class="admin-intro">Eventos, deslocamento e técnicos vinculados às OS.</p>
+            <div id="admin-frota-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-comercial" class="admin-panel" aria-labelledby="admin-comercial-title">
+          <div class="card">
+            <h3 id="admin-comercial-title">Comercial & Financeiro</h3>
+            <p class="admin-intro">Vendas, valores e registros financeiros do workspace.</p>
+            <div id="admin-comercial-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-telemetria" class="admin-panel" aria-labelledby="admin-telemetria-title">
+          <div class="card">
+            <h3 id="admin-telemetria-title">Sincronia & Telemetria</h3>
+            <p class="admin-intro">Fila de sincronia, telemetria e deduplicação por <code>client_sync_id</code>.</p>
+            <div id="admin-telemetria-mount"></div>
+          </div>
+        </section>
+
+        <section id="admin-usuarios" class="admin-panel" aria-labelledby="admin-usuarios-title">
+          <div class="card">
+            <h3 id="admin-usuarios-title">Usuários & Permissões</h3>
+            <p class="admin-intro">Controle operacional local com integração Supabase Auth.</p>
+            <div id="admin-usuarios-controls"></div>
+            <div class="admin-tools" style="margin-top:14px;">
+              <input class="garra-input" id="admin-user-filter" placeholder="Filtrar usuários/perfis..." />
+              <button id="admin-add-user" type="button" class="garra-btn">Adicionar usuário</button>
+            </div>
+            <div id="admin-usuarios-list"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
   <!-- MODAL DE CADASTRO / EDICAO DE PONTO CFTV -->
   <div id="modalBackdrop" class="hidden" style="position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:80;"></div>
   <div id="modal" class="hidden card" role="dialog" aria-modal="true" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:85;width:min(760px,94vw);max-height:88vh;overflow:auto;">

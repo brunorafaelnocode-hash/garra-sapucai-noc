@@ -36,6 +36,9 @@
 
   function updateControls() {
     const loggedIn = Boolean(session?.user);
+    window.GARRA_AUTH_SESSION = session || null;
+    document.dispatchEvent(new CustomEvent("garra:auth-state", { detail: { session } }));
+    window.GARRA_AUTH_SESSION_INFO = { session };
     if (logoutBtn) logoutBtn.hidden = !loggedIn;
     for (const el of [form, signupBtn, googleBtn]) {
       if (el) el.classList.toggle("garra-auth-hidden", loggedIn);
@@ -101,6 +104,7 @@
     try {
       const result = await client.auth.getSession();
       session = result?.data?.session || null;
+      updateControls();
       client.auth.onAuthStateChange((_event, nextSession) => {
         session = nextSession || null;
         renderSession("state");

@@ -104,13 +104,11 @@ body::before {
 }
 
 .garra-brand img {
-  height: 36px;
-  width: auto;
+  height: 42px;
+  width: 42px;
   object-fit: contain;
-}
-
-:root[data-theme="light"] .garra-brand img {
-  filter: invert(1) hue-rotate(180deg);
+  background: transparent;
+  box-shadow: none;
 }
 
 .garra-chip {
@@ -320,27 +318,20 @@ body::before {
 }
 
 /* ---------- LOGO OFICIAL ---------- */
-.garra-online-logo,
-.garra-brand img[width="512"] {
-  height: 42px;
-  width: 42px;
-  border-radius: 12px;
-  object-fit: contain;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--border-glow);
-}
 .garra-opening-logo {
   width: 132px;
   height: 132px;
   margin: 0 0 14px;
   border-radius: 24px;
   object-fit: contain;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--border-glow), 0 18px 38px rgba(2, 8, 23, 0.35);
+  background: transparent;
+  box-shadow: none;
 }
-:root[data-theme="light"] .garra-online-logo,
-:root[data-theme="light"] .garra-opening-logo {
-  filter: none;
+.garra-admin-sidebar img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  background: transparent;
 }
 
 /* ---------- CONTA / SUPABASE AUTH ---------- */
@@ -356,7 +347,7 @@ body::before {
   height: 68px;
   border-radius: 18px;
   object-fit: contain;
-  background: #fff;
+  background: transparent;
 }
 .garra-auth-status {
   padding: 10px 12px;
@@ -444,5 +435,227 @@ body::before {
 .garra-whatsapp:hover { background: #15803d; }
 @media (max-width: 640px) {
   .garra-opening-logo { width: 104px; height: 104px; }
-  .garra-whatsapp { right: 14px; bottom: 14px; padding: 10px 14px; }
+  .garra-whatsapp { right: 12px; bottom: 12px; padding: 10px 12px; }
+  .garra-admin-whatsapp { bottom: 74px; right: 12px; }
+}
+
+/* ---------- PAINEL ADMINISTRATIVO EM TELA INTEIRA ---------- */
+body.admin-mode { overflow: hidden; }
+body.admin-mode .garra-shell,
+body.admin-mode #garra-whatsapp { display: none !important; }
+.garra-admin-whatsapp { display: inline-flex; }
+
+.garra-admin {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text-main);
+}
+.garra-admin.admin-open { display: flex; }
+
+.garra-admin-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 72;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 14px;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  backdrop-filter: blur(16px);
+  overflow-y: auto;
+}
+.garra-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.garra-admin-brand-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.garra-admin-brand-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.garra-admin-profile {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+.garra-admin-profile-name {
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.garra-admin-profile-role {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.garra-admin-nav {
+  display: grid;
+  gap: 5px;
+  margin-top: 4px;
+}
+.garra-admin-nav button {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.garra-admin-nav button:hover,
+.garra-admin-nav button.admin-active {
+  border-color: var(--border-glow);
+  background: rgba(56, 189, 248, .14);
+  color: var(--text-main);
+}
+.garra-admin-sidebar-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.signature-b { color: #38bdf8; }
+.signature-r { color: #e3bb53; }
+.signature-s { color: #86efac; }
+
+.garra-admin-main {
+  position: relative;
+  z-index: 71;
+  flex: 1;
+  width: calc(100vw - 240px);
+  margin-left: 240px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.garra-admin-header {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  backdrop-filter: blur(14px);
+}
+.garra-admin-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.garra-admin-header p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.garra-admin-content {
+  flex: 1;
+  width: 100%;
+  padding: 22px;
+}
+.admin-panel {
+  display: none;
+  width: 100%;
+  min-height: calc(100vh - 112px);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+}
+.admin-panel.admin-active { display: grid; }
+.admin-panel > .card {
+  width: 100%;
+  padding: 18px;
+  overflow: auto;
+}
+.admin-panel h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.admin-panel p.admin-intro {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.admin-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.admin-tools .garra-input { min-width: 190px; }
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.admin-table th,
+.admin-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.admin-table th {
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.admin-table td:last-child,
+.admin-table th:last-child { white-space: normal; }
+.admin-table td.status-ONLINE,
+.admin-table td.status-INSTALADA { color: #7dd3fc; }
+.admin-table td.status-RECOLHIDA { color: #c4b5fd; }
+.admin-table td.status-FALHA { color: #fca5a5; }
+.admin-empty {
+  padding: 22px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .garra-admin-sidebar {
+    position: relative;
+    width: 100%;
+    min-height: auto;
+  }
+  .garra-admin-main {
+    width: 100vw;
+    margin-left: 0;
+  }
+  .garra-admin.admin-open { flex-direction: column; }
+  body.admin-mode { overflow: auto; }
+  .admin-panel { min-height: auto; }
+  .admin-table { min-width: 680px; }
 }
