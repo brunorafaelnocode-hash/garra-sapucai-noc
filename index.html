@@ -3,28 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="GARRA NOC v2.0 — Operação Sapucaí (300 câmeras • Garra Online Nova Iguaçu). Painel NOC mobile-first, BLACK CLEAN, lanterna 3 níveis, sincronia offline-first com client_sync_id + Supabase." />
-  <meta name="theme-color" content="#030508" />
-  <title>GARRA NOC v2.0 • Operação Sapucaí | BRafaelS - Brasilguard Sistemas</title>
+  <meta name="description" content="GARRA ON LINE: monitoramento CFTV e NOC da Operação Sapucaí. Controle de 300 câmeras, pontos IP/fibra/DVR, staging, desmobilização e sincronia offline-first." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://garra-sapucai-noc.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GARRA ON LINE" />
+  <meta property="og:title" content="GARRA ON LINE • Monitoramento CFTV e NOC Sapucaí" />
+  <meta property="og:description" content="Painel operacional da Operação Sapucaí: 300 câmeras, staging, calculadoras de engenharia e sincronia offline-first." />
+  <meta property="og:url" content="https://garra-sapucai-noc.vercel.app/" />
+  <meta property="og:image" content="https://garra-sapucai-noc.vercel.app/brand/garra-online-logo.png" />
+  <title>GARRA ON LINE • Monitoramento CFTV e NOC Sapucaí</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png" />
-  <link rel="manifest" href="./icons.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="apple-touch-icon" href="./brand/garra-online-logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/supabase-js.min.js" defer></script>
   <script>
-    window.GARRA_SUPABASE_URL = (window.GARRA_SUPABASE_URL || "").trim();
-    window.GARRA_SUPABASE_ANON_KEY = (window.GARRA_SUPABASE_ANON_KEY || "").trim();
-    if (window.GARRA_SUPABASE_URL && window.GARRA_SUPABASE_ANON_KEY) {
-      try {
-        if (window.supabase && window.supabase.createClient) {
-          window.supabase = window.supabase.createClient(window.GARRA_SUPABASE_URL, window.GARRA_SUPABASE_ANON_KEY);
-        }
-      } catch (e) { console.warn("Supabase client não inicializado.", e); }
-    }
+    window.GARRA_SUPABASE_URL = window.GARRA_SUPABASE_URL || "";
+    window.GARRA_SUPABASE_ANON_KEY = window.GARRA_SUPABASE_ANON_KEY || "";
   </script>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="garra-flashlight" aria-hidden="true" class="flashlight on"></div>
@@ -34,7 +30,7 @@
     <header class="garra-topbar">
       <div class="garra-brand">
         <button id="btnMenu" type="button" class="garra-chip" aria-expanded="false" aria-controls="sidebar">Menu</button>
-        <img src="./brand/lockup.png" alt="GARRA ON LINE" onerror="this.onerror=null;this.src='./brand/icon-192.png';" />
+        <img src="./brand/garra-online-logo.png" alt="GARRA ON LINE" width="512" height="512" onerror="this.onerror=null;this.src='./brand/icon-192.png';" />
         <div>
           <div style="font-size:11px;letter-spacing:0.1em;color:var(--accent);font-weight:700;">OPERAÇÃO SAPUCAÍ • 300 CÂMERAS</div>
           <div style="font-size:14px;font-weight:700;">GARRA NOC v2.0 <span style="font-size:11px;font-weight:400;color:var(--text-muted);">• BRafaelS - Brasilguard Sistemas</span></div>
@@ -45,15 +41,13 @@
         <span id="saveIndicator" style="font-size:11px;color:var(--text-muted);">Pronto</span>
         <button id="btn-lamp-mode" type="button" class="garra-chip">Lanterna: Raio de Sol</button>
         <button id="btn-theme-toggle" type="button" class="garra-chip">Tema: Black Clean</button>
-        <input id="garra-auth-email" type="email" class="garra-input" placeholder="E-mail operador" />
-        <button id="garra-btn-cadastro" type="button" class="garra-btn">Cadastrar / Entrar</button>
-        <button id="garra-btn-google" type="button" class="garra-btn-primary">Entrar com Google</button>
-        <span id="garra-auth-status" style="font-size:12px;color:var(--accent);"></span>
+        <button type="button" class="nav-btn garra-btn garra-header-account" data-view="conta">Conta / Login Google</button>
       </div>
     </header>
 
     <section class="garra-hero">
       <div>
+        <img class="garra-opening-logo" src="./brand/garra-online-logo.png" alt="Logo oficial da GARRA ON LINE" width="512" height="512" />
         <div class="garra-hero-kicker">BLACK CLEAN • OPERAÇÃO & TELEMETRIA DE CAMPO</div>
         <h1 id="lusion-hero-title" class="garra-hero-title">PRECISÃO EM CADA PONTO.</h1>
         <p class="garra-hero-sub">
@@ -81,6 +75,7 @@
         <button type="button" class="nav-btn" data-view="calculadora">Calculadora</button>
         <button type="button" class="nav-btn" data-view="desmobilizacao">Desmobilização</button>
         <button type="button" class="nav-btn" data-view="dados">Dados / Backup</button>
+        <button type="button" class="nav-btn" data-view="conta">Conta / Login</button>
       </aside>
 
       <main class="garra-main">
@@ -125,7 +120,7 @@
                 <input id="fBusca" type="search" class="garra-input" placeholder="Buscar código, IP, MAC, local..." />
                 <select id="fStatus" class="garra-input"><option value="">Todos os status</option><option value="STAGING">STAGING</option><option value="INSTALADA">INSTALADA</option><option value="ONLINE">ONLINE</option><option value="FALHA">FALHA</option><option value="RECOLHIDA">RECOLHIDA</option></select>
                 <select id="fCategoria" class="garra-input"><option value="">Todas categorias</option><option value="IP_POE">IP PoE</option><option value="IP_FIBRA">IP Fibra</option><option value="DVR_MULTIHD">DVR Multi-HD</option></select>
-                <input id="fSetor" type="text" class="garra-input" placeholder="Setor..." /><input id="fPointSetor" class="garra-input" placeholder="Setor Ponto" />
+                <input id="fSetor" type="text" class="garra-input" placeholder="Setor..." />
               </div>
             </div>
             <div id="pontosList" class="garra-grid-2"></div>
@@ -160,17 +155,9 @@
               <select id="calcRes" class="garra-input"><option value="1080p">1080p</option><option value="4MP">4MP</option><option value="4K">4K</option></select>
               <input id="calcFps" type="number" class="garra-input" value="15" min="1" max="60" />
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
-              <input id="calcDays" type="number" class="garra-input" value="30" min="0" />
-              <input id="calcHours" type="number" class="garra-input" value="24" min="0" max="24" />
-              <input id="calcMargin" type="number" class="garra-input" value="20" min="0" />
-              <input id="calcPoeCam" type="number" class="garra-input" value="15" min="0" />
-              <input id="calcPoeW" type="number" class="garra-input" value="15" min="0" />
-              <input id="calcPoeCap" type="number" class="garra-input" value="250" min="0" />
-              <input id="calcPoeMargin" type="number" class="garra-input" value="20" min="0" />
-              <input id="calcStorageMbps" type="number" class="garra-input" value="4" min="0" step="0.01" />
+            <div>
+              <input id="calcDays" type="number" class="garra-input" value="30" min="0" /><input id="calcHours" type="number" class="garra-input" value="24" min="0" max="24" /><input id="calcMargin" type="number" class="garra-input" value="20" min="0" /><input id="calcPoeCam" type="number" class="garra-input" value="15" min="0" /><input id="calcPoeCap" type="number" class="garra-input" value="250" min="0" /><input id="calcPoeMargin" type="number" class="garra-input" value="20" min="0" /><input id="calcPoeW" type="number" class="garra-input" value="15" min="0" /><input id="calcStorageMbps" type="number" class="garra-input" value="4" min="0" step="0.01" /><div id="calcPoeOut"></div><div id="calcStorageOut"></div><input id="catDVR" type="number" class="garra-input" value="0" min="0" /><input id="catIPFibra" type="number" class="garra-input" value="0" min="0" /><input id="catIPPoE" type="number" class="garra-input" value="0" min="0" /><div id="calcBandaOut" style="margin-top:14px;"></div>
             </div>
-            <div id="calcPoeOut"></div><div id="calcStorageOut"></div><input id="catDVR" type="number" class="garra-input" value="0" min="0" /><input id="catIPFibra" type="number" class="garra-input" value="0" min="0" /><input id="catIPPoE" type="number" class="garra-input" value="0" min="0" /><div id="calcBandaOut" style="margin-top:14px;"></div>
           </div>
         </section>
 
@@ -179,9 +166,9 @@
           <div class="card">
             <h2 style="margin:0 0 8px;font-size:18px;">Desmobilização (Janela 15 Dias)</h2>
             <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Controle de recolhimento de câmeras, switches PoE, postes e devolução de bancada após o encerramento operacional.</p>
-            <div id="demoSummary" class="garra-kpi-grid" style="margin-bottom:14px;"></div>
-            <input id="demoFilter" class="garra-input" placeholder="Filtrar desmobilização..." style="margin-bottom:12px;" />
-            <div id="demoList"></div>
+            <div id="demoSummary"></div>
+            <input id="demoFilter" class="garra-input" placeholder="Filtrar desmobilização..." style="margin-top:12px;" />
+            <div id="demoList" style="margin-top:12px;"></div>
           </div>
         </section>
 
@@ -190,7 +177,7 @@
           <div class="card">
             <h2 style="margin:0 0 8px;font-size:18px;">Dados & Backup Local</h2>
             <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Estado persistido em <code>localStorage</code> (<code>garra_sapucai_noc_v2</code>) com suporte à sincronização via <code>client_sync_id</code>.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="btnLoadDemo" type="button" class="garra-btn">Carregar Demo</button>
               <button id="btnExportCsv" type="button" class="garra-btn">Exportar CSV</button>
               <button id="btnExportJson" type="button" class="garra-btn">Exportar JSON</button>
@@ -201,17 +188,54 @@
           </div>
         </section>
 
+        <!-- VIEW 8: CONTA / AUTENTICACAO -->
+        <section id="view-conta" class="view hidden" aria-labelledby="contaTitle">
+          <div class="card garra-auth-card">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <img src="./brand/garra-online-logo.png" alt="Logo GARRA ON LINE" width="512" height="512" />
+              <div>
+                <h2 id="contaTitle" style="margin:0 0 4px;font-size:18px;">Conta / Login Google</h2>
+                <p style="margin:0;font-size:13px;color:var(--text-muted);">Acesso do operador via Supabase Auth. O login do Google abre de forma segura no provedor oficial.</p>
+              </div>
+            </div>
+
+            <div id="garra-auth-status" class="garra-auth-status" role="status" aria-live="polite">Verificando sessão...</div>
+
+            <form id="garra-auth-form" novalidate>
+              <label for="garra-auth-email">E-mail</label>
+              <input id="garra-auth-email" name="email" type="email" class="garra-input" autocomplete="email" required placeholder="operador@garraonline.com.br" />
+              <label for="garra-auth-password">Senha</label>
+              <input id="garra-auth-password" name="password" type="password" class="garra-input" autocomplete="current-password" required minlength="6" placeholder="Mínimo de 6 caracteres" />
+              <div class="garra-auth-actions">
+                <button id="garra-btn-login" type="submit" class="garra-btn-primary">Entrar</button>
+                <button id="garra-btn-cadastro" type="button" class="garra-btn">Criar conta</button>
+                <button id="garra-btn-google" type="button" class="garra-btn">Continuar com Google</button>
+                <button id="garra-btn-logout" type="button" class="garra-btn" hidden>Sair</button>
+              </div>
+            </form>
+
+            <p id="garra-auth-config" class="garra-auth-config">Supabase Auth será ativado automaticamente quando as chaves públicas do projeto estiverem configuradas.</p>
+          </div>
+        </section>
+
         <!-- MODULOS DE CAMPO (OS, FROTA, COMERCIAL, FINANCEIRO, SYNC) -->
         <section id="garra-ops-sync-bar" class="card">
           <div style="font-weight:700;font-size:16px;">Operação Integrada Site ↔ APK Kotlin (Offline-First)</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">OS em campo, Frota, Comercial, Financeiro e fila de sincronia Supabase com deduplicação por <code>client_sync_id</code>.</div>
           <div id="garra-ops-controls" style="margin-top:12px;"></div>
-          <form id="garra-quick-form" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <input id="garra-filter-input" class="garra-input" placeholder="Filtrar OS / Frota / Comercial / Financeiro..." />
-          </form>
         </section>
       </main>
     </div>
+
+    <section class="garra-faq card" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">Perguntas frequentes</h2>
+      <div class="garra-faq-list">
+        <details open><summary>O que é o painel GARRA NOC?</summary><p>É o centro operacional da GARRA ON LINE para acompanhar os 300 pontos CFTV da Operação Sapucaí, com status em tempo de campo, staging e desmobilização.</p></details>
+        <details><summary>Como cadastrar ou acessar minha conta?</summary><p>Use a aba <strong>Conta / Login Google</strong>: é possível entrar por e-mail e senha ou pelo login seguro do Google via Supabase Auth.</p></details>
+        <details><summary>Como falar com a equipe de atendimento?</summary><p>Use o botão fixo do WhatsApp para iniciar a conversa com o suporte da GARRA ON LINE.</p></details>
+        <details><summary>Os dados ficam salvos se a conexão cair?</summary><p>Sim. O modo offline-first grava localmente e sincroniza com o Supabase por meio do <code>client_sync_id</code>.</p></details>
+      </div>
+    </section>
 
     <footer class="garra-footer">
       <span>BRafaelS - Brasilguard Sistemas • GARRA NOC v2.0</span>
@@ -219,63 +243,43 @@
     </footer>
   </div>
 
-  <!-- MODAL DE CADASTRO / EDICAO DE PONTO CFTV -->
-  <div id="modalBackdrop" class="hidden" style="position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:80;"></div>
-  <div id="modal" class="hidden card" role="dialog" aria-modal="true" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:85;width:min(760px,94vw);max-height:88vh;overflow:auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 id="modalTitle" style="margin:0;font-size:16px;">Ponto CFTV</h3>
-      <button id="modalClose" type="button" class="garra-chip">Fechar</button>
-    </div>
-    <div id="formErrors" style="color:#f87171;font-size:12px;margin-bottom:8px;"></div>
-    <form id="pointForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
-      <input id="fId" class="garra-input" placeholder="ID / Código (ex: CAM-001)" /><input id="fPointId" class="garra-input" placeholder="ID Interno Ponto" />
-      <input id="fNome" class="garra-input" placeholder="Local / Descrição" />
-      <input id="fSetor" class="garra-input" placeholder="Setor" /><input id="fPointSetor" class="garra-input" placeholder="Setor Ponto" />
-      <select id="fPointStatus" class="garra-input">
-        <option value="STAGING">STAGING</option>
-        <option value="INSTALADA">INSTALADA</option>
-        <option value="ONLINE">ONLINE</option>
-        <option value="FALHA">FALHA</option>
-        <option value="RECOLHIDA">RECOLHIDA</option>
-      </select>
-      <select id="fPointCategoria" class="garra-input">
-        <option value="IP_POE">IP PoE</option>
-        <option value="IP_FIBRA">IP Fibra</option>
-        <option value="DVR_MULTIHD">DVR Multi-HD</option>
-      </select>
-      <input id="fIP" class="garra-input" placeholder="IP (ex: 10.20.1.10)" />
-      <input id="fMAC" class="garra-input" placeholder="MAC (AA:BB:CC:DD:EE:FF)" />
-      <input id="fSubnet" class="garra-input" placeholder="Máscara / Sub-rede" />
-      <input id="fVlan" class="garra-input" placeholder="VLAN" />
-      <input id="fPoeW" class="garra-input" placeholder="Consumo PoE (W)" />
-      <input id="fSwitch" class="garra-input" placeholder="Switch PoE" />
-      <input id="fPorta" class="garra-input" placeholder="Porta" />
-      <input id="fFibra" class="garra-input" placeholder="Fibra / DIO" />
-      <input id="fSwitchFibra" class="garra-input" placeholder="Switch Fibra / GBIC" />
-      <input id="fConversor" class="garra-input" placeholder="Conversor Mídia" />
-      <input id="fCaixa" class="garra-input" placeholder="Caixa / Poste" />
-      <input id="fCabo" class="garra-input" placeholder="Cabo / Metragem" />
-      <input id="fCanal" class="garra-input" placeholder="Canal VMS / NVR" />
-      <input id="fDvr" class="garra-input" placeholder="NVR / Servidor" />
-      <input id="fSerial" class="garra-input" placeholder="Serial" />
-      <input id="fResponsavel" class="garra-input" placeholder="Responsável" />
-      <input id="fComp" class="garra-input" placeholder="Complemento" />
-      <input id="fObs" class="garra-input" placeholder="Observações" style="grid-column:1/-1;" />
-      <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
-        <button id="btnDelete" type="button" class="garra-btn">Excluir</button>
-        <button id="btnCancel" type="button" class="garra-btn">Cancelar</button>
-        <button type="submit" class="garra-btn-primary">Salvar Ponto</button>
-      </div>
-    </form>
-  </div>
-
+  <a id="garra-whatsapp" class="garra-whatsapp" href="https://wa.me/?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20da%20GARRA%20ON%20LINE%20sobre%20a%20Opera%C3%A7%C3%A3o%20Sapuca%C3%AD." target="_blank" rel="noopener noreferrer" aria-label="Falar com a GARRA ON LINE no WhatsApp">Falar no WhatsApp</a>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "O que é o painel GARRA NOC?",
+        "acceptedAnswer": { "@type": "Answer", "text": "É o centro operacional da GARRA ON LINE para acompanhar os 300 pontos CFTV da Operação Sapucaí, com status em tempo de campo, staging e desmobilização." }
+      },
+      {
+        "@type": "Question",
+        "name": "Como cadastrar ou acessar minha conta?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Use a aba Conta / Login Google: é possível entrar por e-mail e senha ou pelo login seguro do Google via Supabase Auth." }
+      },
+      {
+        "@type": "Question",
+        "name": "Como falar com a equipe de atendimento?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Use o botão fixo do WhatsApp para iniciar a conversa com o suporte da GARRA ON LINE." }
+      },
+      {
+        "@type": "Question",
+        "name": "Os dados ficam salvos se a conexão cair?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Sim. O modo offline-first grava localmente e sincroniza com o Supabase por meio do client_sync_id." }
+      }
+    ]
+  }
+  </script>
   <script src="./demo-data.js"></script>
   <script src="./sync-ops-module.js" type="module"></script>
   <script src="./app.js"></script>
+  <script src="./auth.js" type="module"></script>
   <script type="module">
     import { createGarraWorkspace } from "./ops-workspace.js";
 
-    // Lanterna em 3 niveos (normal = Raio de Sol, inverse = Invertida, off = Desligada)
+    // Lanterna em 3 niveis (normal = Raio de Sol, inverse = Invertida, off = Desligada)
     const lampEl = document.getElementById("garra-flashlight");
     const lampBtn = document.getElementById("btn-lamp-mode");
     const lampStates = ["normal", "inverse", "off"];
@@ -314,27 +318,6 @@
       const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       root.setAttribute("data-theme", next);
       themeBtn.textContent = next === "light" ? "Tema: Claro Invertido" : "Tema: Black Clean";
-    });
-
-    // Cadastro / Login + Google
-    const authStatus = document.getElementById("garra-auth-status");
-    const emailInput = document.getElementById("garra-auth-email");
-    const savedUser = localStorage.getItem("garra_noc_user_session");
-    if (savedUser && authStatus) authStatus.textContent = savedUser;
-
-    document.getElementById("garra-btn-cadastro")?.addEventListener("click", () => {
-      const mail = (emailInput?.value || "").trim() || "operador@brasilguard.local";
-      localStorage.setItem("garra_noc_user_session", "Operador: " + mail);
-      if (authStatus) authStatus.textContent = "Operador: " + mail;
-    });
-
-    document.getElementById("garra-btn-google")?.addEventListener("click", async () => {
-      const mail = (emailInput?.value || "").trim() || "brunorafael.nocode@gmail.com";
-      localStorage.setItem("garra_noc_user_session", "Google: " + mail);
-      if (authStatus) authStatus.textContent = "Google: " + mail;
-      if (window.supabase?.auth?.signInWithOAuth) {
-        try { await window.supabase.auth.signInWithOAuth({ provider: "google" }); } catch (_) {}
-      }
     });
 
     // Atalhos de navegacao para views do app.js e modulos de campo
@@ -409,5 +392,56 @@
       }).renderInto(opsHost);
     }
   </script>
+  <!-- MODAL DE CADASTRO / EDICAO DE PONTO CFTV -->
+  <div id="modalBackdrop" class="hidden" style="position:fixed;inset:0;background:rgba(2,6,23,0.75);z-index:80;"></div>
+  <div id="modal" class="hidden card" role="dialog" aria-modal="true" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:85;width:min(760px,94vw);max-height:88vh;overflow:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 id="modalTitle" style="margin:0;font-size:16px;">Ponto CFTV</h3>
+      <button id="modalClose" type="button" class="garra-chip">Fechar</button>
+    </div>
+    <div id="formErrors" style="color:#f87171;font-size:12px;margin-bottom:8px;"></div>
+    <form id="pointForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+      <input id="fId" class="garra-input" placeholder="ID / Código (ex: CAM-001)" /><input id="fPointId" class="garra-input" placeholder="ID Interno Ponto" />
+      <input id="fNome" class="garra-input" placeholder="Local / Descrição" />
+      <input id="fPointSetor" class="garra-input" placeholder="Setor" />
+      <select id="fPointStatus" class="garra-input">
+        <option value="STAGING">STAGING</option>
+        <option value="INSTALADA">INSTALADA</option>
+        <option value="ONLINE">ONLINE</option>
+        <option value="FALHA">FALHA</option>
+        <option value="RECOLHIDA">RECOLHIDA</option>
+      </select>
+      <select id="fPointCategoria" class="garra-input">
+        <option value="IP_POE">IP PoE</option>
+        <option value="IP_FIBRA">IP Fibra</option>
+        <option value="DVR_MULTIHD">DVR Multi-HD</option>
+      </select>
+      <input id="fIP" class="garra-input" placeholder="IP (ex: 10.20.1.10)" />
+      <input id="fMAC" class="garra-input" placeholder="MAC (AA:BB:CC:DD:EE:FF)" />
+      <input id="fSubnet" class="garra-input" placeholder="Máscara / Sub-rede" />
+      <input id="fVlan" class="garra-input" placeholder="VLAN" />
+      <input id="fPoeW" class="garra-input" placeholder="Consumo PoE (W)" />
+      <input id="fSwitch" class="garra-input" placeholder="Switch PoE" />
+      <input id="fPorta" class="garra-input" placeholder="Porta" />
+      <input id="fFibra" class="garra-input" placeholder="Fibra / DIO" />
+      <input id="fSwitchFibra" class="garra-input" placeholder="Switch Fibra / GBIC" />
+      <input id="fConversor" class="garra-input" placeholder="Conversor Mídia" />
+      <input id="fCaixa" class="garra-input" placeholder="Caixa / Poste" />
+      <input id="fCabo" class="garra-input" placeholder="Cabo / Metragem" />
+      <input id="fCanal" class="garra-input" placeholder="Canal VMS / NVR" />
+      <input id="fDvr" class="garra-input" placeholder="NVR / Servidor" />
+      <input id="fSerial" class="garra-input" placeholder="Serial" />
+      <input id="fResponsavel" class="garra-input" placeholder="Responsável" />
+      <input id="fComp" class="garra-input" placeholder="Complemento" />
+      <input id="fObs" class="garra-input" placeholder="Observações" style="grid-column:1/-1;" />
+      <div style="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button id="btnDelete" type="button" class="garra-btn">Excluir</button>
+        <button id="btnCancel" type="button" class="garra-btn">Cancelar</button>
+        <button type="submit" class="garra-btn-primary">Salvar Ponto</button>
+      </div>
+    </form>
+  </div>
 </body>
 </html>
+
+
