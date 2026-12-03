@@ -1,0 +1,13 @@
+{
+  "name": "garra-sapucai-noc",
+  "private": true,
+  "version": "2.0.0",
+  "description": "GARRA Sapucaí NOC v2.0 - Operação Sapucaí (300 câmeras) - painel NOC mobile-first",
+  "scripts": {
+    "serve": "python -m http.server 4173",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

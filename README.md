@@ -74,6 +74,18 @@ Repositório pronto para importar na Vercel:
 
 Abra `index.html` diretamente ou sirva a pasta com `python -m http.server 8080`.
 
+## Testes automatizados (Playwright)
+
+```bash
+npm i
+npx playwright install chromium
+npx playwright test
+```
+
+A suíte valida DOM, navegação entre views, modal, calculadoras, staging, desmobilização, backup,
+ops-workspace (fila/sync) e controles de lanterna/tema. O `playwright.config.ts` sobe o servidor
+estático (`python -m http.server 4173`) automaticamente.
+
 ## Estrutura
 
 ```

@@ -1,4 +1,6 @@
-﻿:root {
+﻿@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+:root {
   --bg-page: #030508;
   --bg-surface: rgba(7, 10, 18, 0.86);
   --bg-card: rgba(11, 16, 28, 0.78);
@@ -11,12 +13,14 @@
   --accent-strong: #2563eb;
   --spot-x: 50%;
   --spot-y: 35%;
+  --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
 :root[data-theme="light"] {
-  --bg-page: #eef2f6;
+  --bg-page: #eef2f7;
   --bg-surface: rgba(255, 255, 255, 0.92);
-  --bg-card: rgba(255, 255, 255, 0.88);
+  --bg-card: rgba(255, 255, 255, 0.9);
   --border-subtle: rgba(15, 23, 42, 0.14);
   --border-glow: rgba(2, 132, 199, 0.42);
   --text-main: #0f172a;
@@ -27,17 +31,17 @@
 }
 
 * { box-sizing: border-box; }
-.hidden { display: none !important; }
-
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg-page);
   color: var(--text-main);
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: var(--font-body);
   transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: hidden;
 }
+body.modal-open { overflow: hidden; }
 
 body::before {
   content: '';
@@ -53,6 +57,9 @@ body::before {
   background-size: auto, auto, 68px 68px, 68px 68px;
 }
 
+.hidden { display: none !important; }
+
+/* ---------- FLASHLIGHT / LANTERNA 3 NIVELES ---------- */
 .flashlight {
   position: fixed;
   inset: 0;
@@ -74,13 +81,8 @@ body::before {
   background: radial-gradient(circle 185px at var(--fx, 50%) var(--fy, 50%), transparent 0%, #00000005 35%, #030915a3 68%, #030915e3 100%);
 }
 
-.garra-shell {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+/* ---------- SHELL / TOPBAR / BRAND ---------- */
+.garra-shell { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 
 .garra-topbar {
   position: sticky;
@@ -96,36 +98,22 @@ body::before {
   backdrop-filter: blur(14px);
   flex-wrap: wrap;
 }
-
-.garra-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.garra-brand img {
-  height: 36px;
-  width: auto;
-  object-fit: contain;
-}
-
-:root[data-theme="light"] .garra-brand img {
-  filter: invert(1) hue-rotate(180deg);
-}
-
+.garra-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.garra-brand img { height: 36px; width: auto; object-fit: contain; }
 .garra-chip {
   padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-main);
+  font-family: var(--font-body);
   font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
 }
-
-.garra-chip:hover {
-  border-color: var(--border-glow);
-}
+.garra-chip:hover { border-color: var(--border-glow); }
+.garra-chip-on { border-color: var(--border-glow) !important; background: rgba(56, 189, 248, 0.16) !important; color: var(--text-main) !important; font-weight: 700 !important; }
+.garra-chip-sm { padding: 4px 9px; font-size: 11px; }
 
 .garra-btn {
   padding: 7px 13px;
@@ -133,19 +121,21 @@ body::before {
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-main);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
-
+.garra-btn:hover { border-color: var(--border-glow); }
 .garra-btn-primary {
   padding: 7px 14px;
   border-radius: 9px;
   border: 0;
   background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: #fff;
+  font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -155,48 +145,54 @@ body::before {
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-main);
+  font-family: var(--font-body);
   font-size: 12px;
 }
+.garra-input:focus { outline: none; border-color: var(--border-glow); }
 
+/* ---------- HERO / ORB ---------- */
 .garra-hero {
   display: grid;
   grid-template-columns: 1.25fr 0.75fr;
   gap: 20px;
-  padding: 28px 24px 12px;
+  padding: 40px 24px 18px;
   align-items: center;
   border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
 }
-
-@media (max-width: 900px) {
-  .garra-hero { grid-template-columns: 1fr; }
+.garra-hero::before {
+  content: '';
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.12), transparent 65%);
+  pointer-events: none;
 }
-
 .garra-hero-kicker {
+  font-family: var(--font-body);
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-gold);
   font-weight: 700;
 }
-
 .garra-hero-title {
-  margin: 8px 0 10px;
-  font-size: clamp(32px, 5vw, 56px);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  margin: 10px 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 7vw, 104px);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  text-shadow: 0 0 42px rgba(56, 189, 248, 0.18);
 }
-
-.garra-hero-sub {
-  margin: 0 0 16px;
-  max-width: 62ch;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
+.garra-hero-sub { margin: 0 0 18px; max-width: 56ch; color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+.garra-hero-sub code { color: var(--accent); font-size: 12px; }
 .garra-orb-stage {
-  height: 220px;
+  height: 240px;
   border-radius: 18px;
   border: 1px solid var(--border-subtle);
   background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14), rgba(7, 10, 18, 0.92) 72%);
@@ -207,15 +203,9 @@ body::before {
   justify-content: center;
 }
 
-.garra-body {
-  display: grid;
-  grid-template-columns: 235px 1fr;
-  flex: 1;
-}
-
-@media (max-width: 860px) {
-  .garra-body { grid-template-columns: 1fr; }
-}
+/* ---------- BODY / SIDEBAR / MAIN ---------- */
+.garra-body { display: grid; grid-template-columns: 235px 1fr; flex: 1; }
+@media (max-width: 860px) { .garra-body { grid-template-columns: 1fr; } }
 
 .garra-sidebar {
   padding: 16px 12px;
@@ -225,7 +215,6 @@ body::before {
   flex-direction: column;
   gap: 6px;
 }
-
 .nav-btn {
   text-align: left;
   padding: 9px 12px;
@@ -233,68 +222,62 @@ body::before {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
+  font-family: var(--font-body);
   font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
-
-.nav-btn:hover,
-.nav-btn.nav-active {
+.nav-btn:hover, .nav-btn.nav-active {
   background: rgba(56, 189, 248, 0.14);
   border-color: var(--border-glow);
   color: var(--text-main);
-  font-weight: 700;
 }
 
-.garra-main {
-  padding: 20px 24px 32px;
-  display: grid;
-  gap: 20px;
-  align-content: start;
-}
+.garra-main { padding: 20px 24px 32px; display: grid; gap: 20px; align-content: start; }
 
-.card {
-  padding: 16px 18px;
-  border-radius: 14px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  backdrop-filter: blur(10px);
-}
+.card { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card); backdrop-filter: blur(10px); }
 
-.garra-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 14px;
-}
+.garra-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
 
-.garra-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-  gap: 12px;
-}
+.garra-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.garra-kpi { padding: 12px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.garra-kpi-value { font-family: var(--font-display); font-size: 44px; line-height: 1; color: var(--text-main); letter-spacing: 0.02em; }
+.garra-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 6px; font-weight: 700; }
+.garra-kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-.garra-bar-row {
-  display: grid;
-  grid-template-columns: 115px 1fr 44px;
+.garra-bar-row { display: grid; grid-template-columns: 150px 1fr 92px; align-items: center; gap: 10px; font-size: 12px; margin-top: 10px; }
+.garra-bar-track { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.garra-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-strong), var(--accent)); }
+
+/* ---------- BADGES / STATUS ---------- */
+.badge {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.garra-bar-track {
-  height: 8px;
+  gap: 6px;
+  padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.18);
-  overflow: hidden;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  white-space: nowrap;
 }
+.status-STAGING { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+.status-INSTALADA { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+.status-ONLINE { background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+.status-FALHA { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+.status-RECOLHIDA { background: rgba(167, 139, 250, 0.14); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.4); }
 
-.garra-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
-}
+/* ---------- ALERTAS ---------- */
+.garra-alerts { display: grid; gap: 8px; }
+.garra-alert { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-surface); font-size: 12px; }
+.garra-alert-err { border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08); }
+.garra-alert-warn { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+.garra-alert-ok { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.08); }
 
-#toast {
+/* ---------- TOAST ---------- */
+.garra-toast {
   position: fixed;
   bottom: 18px;
   right: 18px;
@@ -306,15 +289,36 @@ body::before {
   border: 1px solid var(--border-glow);
   font-size: 12px;
 }
+.garra-toast.garra-toast-ok { border-color: rgba(34, 197, 94, 0.6); }
+.garra-toast.garra-toast-err { border-color: rgba(239, 68, 68, 0.6); }
 
-.garra-footer {
-  padding: 12px 24px;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  font-size: 12px;
-  color: var(--text-muted);
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
+.garra-error-list { margin: 6px 0 0; padding-left: 18px; }
+
+/* ---------- MENU MOBILE (sidebar controlado via JS) ---------- */
+@media (min-width: 861px) { #btnMenu { display: none; } }
+@media (max-width: 860px) { .garra-sidebar { display: none; } }
+
+/* ---------- EMPTY / LISTAS ---------- */
+.garra-empty { padding: 24px; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-subtle); border-radius: 12px; font-size: 13px; }
+.garra-list { display: grid; gap: 10px; }
+.garra-item { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface); }
+.garra-item-title { font-weight: 700; color: var(--text-main); font-size: 13px; }
+.garra-item-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+.garra-item-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* ---------- CHECKS (staging / desmobilizacao) ---------- */
+.garra-chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; cursor: pointer; }
+.garra-chk input { margin-top: 2px; accent-color: var(--accent); }
+
+/* ---------- FOOTER ---------- */
+.garra-footer { padding: 12px 24px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- RESPONSIVO ---------- */
+@media (max-width: 900px) { .garra-hero { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .garra-body { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .garra-topbar { padding: 10px 14px; } .garra-hero { padding: 28px 16px 14px; } .garra-main { padding: 16px 14px 28px; } .garra-orb-stage { height: 180px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

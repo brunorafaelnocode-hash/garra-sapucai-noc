@@ -153,7 +153,7 @@ export function createGarraWorkspace(options = {}) {
           <button type="button" data-tab="comercial" style="padding:6px 10px;border-radius:6px;border:1px solid #475569;background:${activeTab === "comercial" ? "#2563eb" : "#1e293b"};color:#fff;cursor:pointer;">Comercial (${counts.comercial})</button>
           <button type="button" data-tab="financeiro" style="padding:6px 10px;border-radius:6px;border:1px solid #475569;background:${activeTab === "financeiro" ? "#2563eb" : "#1e293b"};color:#fff;cursor:pointer;">Financeiro (${counts.financeiro})</button>
           <button type="button" data-tab="fila" style="padding:6px 10px;border-radius:6px;border:1px solid #475569;background:${activeTab === "fila" ? "#2563eb" : "#1e293b"};color:#fff;cursor:pointer;">Fila / Sync (${counts.fila})</button>
-          <input id="garra-filter-input" type="text" value="${filterText.replace(/"/g, """)}" placeholder="Filtrar registros..." style="margin-left:auto;padding:6px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;" />
+          <input id="garra-filter-input" type="text" value="${String(filterText).replace(/"/g, "&quot;")}" placeholder="Filtrar registros..." style="margin-left:auto;padding:6px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#f8fafc;" />
         </div>
 
         <form id="garra-quick-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;padding:10px;border:1px solid #334155;border-radius:8px;background:#0f172a;">

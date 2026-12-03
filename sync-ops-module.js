@@ -1,4 +1,4 @@
-﻿class GarraSyncClient {
+﻿export class GarraSyncClient {
   constructor(options = {}) {
     this.supabaseUrl = options.supabaseUrl || "";
     this.supabaseAnonKey = options.supabaseAnonKey || "";
@@ -122,3 +122,4 @@
 }
 
 if (typeof window !== 'undefined') { window.GarraSyncOps = window.GarraSyncOps || {}; }
+if (typeof window !== 'undefined') { window.GarraSyncClient = window.GarraSyncClient || GarraSyncClient; }
