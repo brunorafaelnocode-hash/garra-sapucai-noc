@@ -42,6 +42,12 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+async function navigate(page: Page, view: string) {
+  const button = page.locator(`.nav-btn[data-view="${view}"]`).first();
+  if (!(await button.isVisible())) await page.click('#btnMenu');
+  await button.click();
+}
+
 async function openConta(page: Page, withMock = true) {
   if (withMock) {
     await page.route('https://cdn.jsdelivr.net/**', (route) =>
@@ -73,7 +79,7 @@ test('02 - Demo carrega e renderiza pontos CFTV', async ({ page }) => {
 test('03 - Rotas DOM navegam todas as views', async ({ page }) => {
   const views = ['dashboard', 'pontos', 'pipeline', 'staging', 'calculadora', 'desmobilizacao', 'dados', 'conta'];
   for (const view of views) {
-    await page.click(`.nav-btn[data-view="${view}"]`);
+    await navigate(page, view);
     await expect(page.locator(`#view-${view}`)).toBeVisible();
     await expect(page.locator('.nav-btn[data-view="' + view + '"]').first()).toHaveClass(/nav-active/);
   }
@@ -132,7 +138,7 @@ test('08 - Desmobilização responde aos filtros', async ({ page }) => {
   page.on('dialog', (dialog) => dialog.accept());
   await page.click('.nav-btn[data-view="dados"]');
   await page.click('#btnLoadDemo');
-  await page.click('.nav-btn[data-view="desmobilizacao"]');
+  await navigate(page, 'desmobilizacao');
   for (const filter of ['pendentes', 'recolhidas', '']) {
     await page.fill('#demoFilter', filter);
     await page.dispatchEvent('#demoFilter', 'change');
