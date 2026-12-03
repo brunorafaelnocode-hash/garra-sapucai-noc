@@ -1,3 +1,4 @@
+﻿function nowISO() { return new Date().toISOString(); }
 /* GARRA Sapucaí NOC v2.0 - aplicação principal (ES6+, sem build) */
 (() => {
   'use strict';
@@ -38,7 +39,6 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
-  const nowISO = () => new Date().toISOString();
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = (s) => String(s ?? '').trim();
   const normLower = (s) => norm(s).toLowerCase();
@@ -202,7 +202,8 @@
     saveState();
     renderAll();
   }
-  function stagingComplete(p) { return STAGING_ITEMS.every(i => p.staging[i.key]); }  // ---------- RENDER: NAVEGAÇÃO ----------
+  function stagingComplete(p) { return STAGING_ITEMS.every(i => p.staging[i.key]); }
+  // ---------- RENDER: NAVEGAÇÃO ----------
   function switchView(view) {
     currentView = view;
     $$('.view').forEach(v => v.classList.add('hidden'));
@@ -749,3 +750,4 @@
   else init();
 
 })();
+
