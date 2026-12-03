@@ -196,5 +196,26 @@
     const host = document.getElementById("garra-ops-controls");
     createGarraWorkspace({ tenantId: "garra-sapucai" }).renderInto(host);
   </script>
+<script id="garra-spot-raf">
+(() => {
+  let rafId = null;
+  let nextX = null;
+  let nextY = null;
+  window.addEventListener("pointermove", (e) => {
+    nextX = e.clientX + "px";
+    nextY = e.clientY + "px";
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        if (nextX && nextY) {
+          document.documentElement.style.setProperty("--spot-x", nextX);
+          document.documentElement.style.setProperty("--spot-y", nextY);
+        }
+        rafId = null;
+      });
+    }
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
+

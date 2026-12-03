@@ -1,19 +1,23 @@
 ﻿:root {
-  --bg-page: #05070c;
-  --bg-surface: rgba(11, 16, 27, 0.86);
-  --bg-card: rgba(15, 23, 42, 0.78);
-  --border-subtle: rgba(131, 180, 203, 0.16);
+  --bg-page: #04060a;
+  --bg-surface: rgba(9, 13, 22, 0.88);
+  --bg-card: rgba(13, 19, 33, 0.82);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-glow: rgba(56, 189, 248, 0.36);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --accent: #38bdf8;
   --accent-strong: #2563eb;
+  --spot-x: 50%;
+  --spot-y: 35%;
 }
 
 :root[data-theme="light"] {
-  --bg-page: #f1f5f9;
+  --bg-page: #eef2f6;
   --bg-surface: rgba(255, 255, 255, 0.92);
-  --bg-card: rgba(248, 250, 252, 0.95);
-  --border-subtle: rgba(15, 23, 42, 0.14);
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-glow: rgba(2, 132, 199, 0.35);
   --text-main: #0f172a;
   --text-muted: #475569;
   --accent: #0284c7;
@@ -39,10 +43,11 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 42% 55% at 80% 15%, #5087a51b, transparent 85%),
-    linear-gradient(#83b4cb11 1px, transparent 1px),
-    linear-gradient(90deg, #83b4cb11 1px, transparent 1px);
-  background-size: auto, 68px 68px, 68px 68px;
+    radial-gradient(640px circle at var(--spot-x) var(--spot-y), rgba(56, 189, 248, 0.11), transparent 65%),
+    radial-gradient(ellipse 46% 52% at 82% 14%, rgba(80, 135, 165, 0.12), transparent 85%),
+    linear-gradient(rgba(131, 180, 203, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(131, 180, 203, 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 68px 68px, 68px 68px;
 }
 
 .flashlight {
@@ -51,21 +56,21 @@ body::before {
   pointer-events: none;
   z-index: 90;
   opacity: 0;
-  transition: opacity 0.14s ease;
-  background: radial-gradient(circle 240px at var(--fx, 50%) var(--fy, 50%), #ffe9b671, #e3bb5344 25%, #6fcad31b 50%, transparent 78%);
+  transition: opacity 0.16s ease;
+  background: radial-gradient(circle 250px at var(--fx, 50%) var(--fy, 50%), #ffe9b66b, #e3bb5340 28%, #6fcad318 52%, transparent 78%);
   mix-blend-mode: screen;
 }
 .flashlight.on { opacity: 1; }
 
 :root[data-theme="light"] .flashlight {
   mix-blend-mode: multiply;
-  background: radial-gradient(circle 240px at var(--fx, 50%) var(--fy, 50%), #ffebaf92, #e8c67735 30%, transparent 75%);
+  background: radial-gradient(circle 250px at var(--fx, 50%) var(--fy, 50%), #ffebaf8c, #e8c67732 32%, transparent 76%);
 }
 
 .flashlight.inverse,
 :root[data-theme="light"] .flashlight.inverse {
   mix-blend-mode: normal;
-  background: radial-gradient(circle 185px at var(--fx, 50%) var(--fy, 50%), transparent 0%, #00000005 35%, #030915a3 68%, #030915e3 100%);
+  background: radial-gradient(circle 190px at var(--fx, 50%) var(--fy, 50%), transparent 0%, #00000006 36%, #030915a6 68%, #030915e6 100%);
 }
 
 .garra-shell {
@@ -77,14 +82,17 @@ body::before {
 }
 
 .garra-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 12px 22px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   flex-wrap: wrap;
 }
 
@@ -105,24 +113,36 @@ body::before {
 }
 
 .garra-chip {
-  padding: 5px 10px;
+  padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
   color: var(--text-main);
   font-size: 12px;
   cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.garra-chip:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-1px);
 }
 
 .garra-btn-primary {
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 8px;
   border: 0;
-  background: var(--accent-strong);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: #fff;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.garra-btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 .garra-input {
@@ -136,7 +156,7 @@ body::before {
 
 .garra-layout {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 236px 1fr;
   flex: 1;
 }
 
@@ -145,7 +165,7 @@ body::before {
 }
 
 .garra-sidebar {
-  padding: 16px 12px;
+  padding: 18px 12px;
   border-right: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   display: flex;
@@ -156,25 +176,25 @@ body::before {
 .garra-nav-btn {
   text-align: left;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s ease;
 }
 
 .garra-nav-btn:hover,
 .garra-nav-btn.active {
   background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: var(--border-glow);
   color: var(--text-main);
   font-weight: 600;
 }
 
 .garra-main {
-  padding: 20px;
+  padding: 22px;
   display: grid;
   gap: 18px;
   align-content: start;
@@ -182,27 +202,34 @@ body::before {
 
 .garra-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
 }
 
 .garra-card {
-  padding: 14px 16px;
-  border-radius: 12px;
+  padding: 15px 17px;
+  border-radius: 14px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.22s ease, transform 0.2s ease, box-shadow 0.22s ease;
+}
+
+.garra-card:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -14px rgba(2, 6, 23, 0.85);
 }
 
 .garra-bars {
   display: grid;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .garra-bar-row {
   display: grid;
-  grid-template-columns: 110px 1fr 44px;
+  grid-template-columns: 112px 1fr 44px;
   align-items: center;
   gap: 8px;
   font-size: 12px;
@@ -211,18 +238,18 @@ body::before {
 .garra-bar-track {
   height: 8px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.18);
+  background: rgba(148, 163, 184, 0.16);
   overflow: hidden;
 }
 
 .garra-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
 }
 
 .garra-footer {
-  padding: 12px 20px;
+  padding: 12px 22px;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   font-size: 12px;
