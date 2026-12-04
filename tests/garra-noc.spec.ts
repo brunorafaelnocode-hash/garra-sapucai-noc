@@ -225,8 +225,13 @@ test('16 - Assets essenciais respondem 200', async ({ page }) => {
     '/sync-ops-module.js',
     '/brand/garra-online-logo.png'
   ];
-  const responses = await Promise.all(assets.map((path) => page.request.get(path)));
-  expect(responses.map((response) => response.status())).toEqual(Array(assets.length).fill(200));
+  // requisicoes em serie: o servidor estatico de teste aceita poucas conexoes simultaneas
+  const statuses: number[] = [];
+  for (const path of assets) {
+    const response = await page.request.get(path);
+    statuses.push(response.status());
+  }
+  expect(statuses).toEqual(Array(assets.length).fill(200));
 });
 
 test('17 - Página 404 personalizada contém retorno e suporte', async ({ page }) => {
@@ -455,4 +460,148 @@ test('30 - Admin usuários filtra, adiciona e remove', async ({ page }) => {
   await page.click('#admin-usuarios-list [data-remove-user]');
   const after = await page.locator('#admin-usuarios-list tbody tr').count();
   expect(after).toBe(before - 1);
+});
+
+test('32 - Toolbar administrativa padronizada com busca e fila', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await expect(page.locator('#admin-toolbar')).toBeVisible();
+  await expect(page.locator('#admin-toolbar-search')).toBeVisible();
+  await expect(page.locator('#admin-queue-badge')).toBeVisible();
+  await expect(page.locator('#admin-toolbar-refresh')).toBeVisible();
+  await expect(page.locator('#admin-os-new')).toBeVisible();
+  await expect(page.locator('#admin-queue-badge')).toHaveText(/^Fila: \d+$/);
+  // busca do toolbar filtra o painel de OS sem quebrar as demais secoes
+  await page.fill('#admin-toolbar-search', 'OS-INEXISTENTE');
+  await page.click('.admin-nav-btn[data-admin="os"]');
+  await expect(page.locator('#admin-os-list')).toContainText('Nenhuma OS encontrada');
+  await page.fill('#admin-toolbar-search', '');
+  await page.click('#admin-toolbar-refresh');
+  await expect(page.locator('#admin-os-list')).toBeVisible();
+});
+
+test('33 - Ciclo de vida completo da OS até faturada', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await page.click('.admin-nav-btn[data-admin="os"]');
+  await page.click('#admin-os-new');
+  await expect(page.locator('#admin-os-create-form')).toBeVisible();
+  await page.fill('#admin-os-create-form input[name="code"]', 'OS-E2E-001');
+  await page.fill('#admin-os-create-form input[name="clientName"]', 'Cliente Teste E2E');
+  await page.fill('#admin-os-create-form input[name="technician"]', 'Tecnico E2E');
+  await page.fill('#admin-os-create-form input[name="valor"]', '1500');
+  await page.click('#admin-os-create-form button[type="submit"]');
+  // criar OS abre a gaveta automaticamente; o avanco acontece dentro dela
+  await expect(page.locator('#admin-drawer')).toHaveClass(/admin-drawer-open/);
+  await expect(page.locator('#admin-drawer')).toContainText('OS-E2E-001');
+  await expect(page.locator('#admin-drawer')).toContainText('Aberta');
+  await expect(page.locator('#admin-os-kpis')).toContainText('Pipeline');
+
+  const advance = async () => {
+    await page.click('#admin-drawer .admin-drawer-advance');
+  };
+  await advance();
+  await expect(page.locator('#admin-drawer')).toContainText('Agendada');
+  await advance();
+  await expect(page.locator('#admin-drawer')).toContainText('Em execucao');
+  await advance();
+  await expect(page.locator('#admin-drawer')).toContainText('Concluida');
+  await advance();
+  await expect(page.locator('#admin-drawer')).toContainText('Faturada');
+  const data = await page.evaluate(() => window.GARRA_ADMIN_WORKSPACE.listOs());
+  const os = data.find((item) => item.code === 'OS-E2E-001');
+  expect(os.status).toBe('faturada');
+  expect(os.history.map((h) => h.status)).toEqual(['aberta', 'agendada', 'em_execucao', 'concluida', 'faturada']);
+
+  // fecha a gaveta e confere o cartao na lista com fluxo encerrado
+  await page.click('#admin-drawer-close');
+  await expect(page.locator('#admin-os-list .os-card').first()).toContainText('Faturada');
+  await expect(page.locator('#admin-os-list .os-card .os-btn-advance').first()).toBeDisabled();
+  // faturado entra no KPI
+  await expect(page.locator('#admin-os-kpis')).toContainText('R$');
+});
+
+test('34 - Gaveta lateral mostra detalhes, timeline e checklist', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await page.click('.admin-nav-btn[data-admin="os"]');
+  await page.click('#admin-os-new');
+  await page.fill('#admin-os-create-form input[name="code"]', 'OS-E2E-002');
+  await page.fill('#admin-os-create-form input[name="clientName"]', 'Cliente Drawer');
+  await page.click('#admin-os-create-form button[type="submit"]');
+  await expect(page.locator('#admin-drawer')).toHaveClass(/admin-drawer-open/);
+  await expect(page.locator('#admin-drawer')).toContainText('OS-E2E-002');
+  await expect(page.locator('#admin-drawer')).toContainText('Checklist de campo');
+  await expect(page.locator('#admin-drawer')).toContainText('Historico / timeline');
+  await expect(page.locator('#admin-drawer')).toContainText('Integracao entre modulos');
+  await expect(page.locator('#admin-drawer .os-timeline-item')).toHaveCount(1);
+
+  // checklist marca e persiste
+  await page.locator('#admin-drawer input[data-check]').first().check();
+  await expect(page.locator('#admin-drawer .os-check-done').first()).toBeVisible();
+
+  // avanca pela gaveta e timeline cresce
+  await page.click('#admin-drawer .admin-drawer-advance');
+  await expect(page.locator('#admin-drawer .os-timeline-item')).toHaveCount(2);
+  await expect(page.locator('#admin-drawer')).toContainText('Agendada');
+
+  // fecha por ESC
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#admin-drawer')).not.toHaveClass(/admin-drawer-open/);
+});
+
+test('35 - OS integra frota, financeiro e fila automaticamente', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await page.click('.admin-nav-btn[data-admin="os"]');
+  await page.click('#admin-os-new');
+  await page.fill('#admin-os-create-form input[name="code"]', 'OS-E2E-003');
+  await page.fill('#admin-os-create-form input[name="clientName"]', 'Cliente Integrado');
+  await page.fill('#admin-os-create-form input[name="technician"]', 'Tecnico Campo');
+  await page.fill('#admin-os-create-form input[name="valor"]', '800');
+  await page.click('#admin-os-create-form button[type="submit"]');
+  await expect(page.locator('#admin-drawer')).toHaveClass(/admin-drawer-open/);
+
+  // abertura cria registro comercial no workspace de campo
+  let state = await page.evaluate(() => window.GARRA_OPS_WORKSPACE.client.state);
+  expect(state.commercialRecords.length).toBeGreaterThanOrEqual(1);
+  const badgeAfterCreate = await page.locator('#admin-queue-badge').innerText();
+  expect(badgeAfterCreate).toMatch(/Fila: [1-9]/);
+
+  // execucao cria evento de frota (checkin) — avanco pela gaveta aberta
+  await page.click('#admin-drawer .admin-drawer-advance');
+  await page.click('#admin-drawer .admin-drawer-advance');
+  state = await page.evaluate(() => window.GARRA_OPS_WORKSPACE.client.state);
+  expect(state.fleetEvents.length).toBeGreaterThanOrEqual(1);
+  expect(state.fleetEvents[0].event_type).toBe('checkin');
+
+  // conclusao cria lancamento financeiro
+  await page.click('#admin-drawer .admin-drawer-advance');
+  state = await page.evaluate(() => window.GARRA_OPS_WORKSPACE.client.state);
+  expect(state.financialEntries.length).toBeGreaterThanOrEqual(1);
+  expect(state.financialEntries[0].amount_cents).toBe(80000);
+
+  // gaveta segue aberta e reflete a integracao por modulo
+  await expect(page.locator('#admin-drawer')).toContainText('Comercial:');
+  await expect(page.locator('#admin-drawer')).toContainText('Frota:');
+  await expect(page.locator('#admin-drawer')).toContainText('Financeiro:');
+
+  // fecha a gaveta e sincroniza a fila pelo workspace embarcado
+  await page.click('#admin-drawer-close');
+  await page.click('#admin-os-mount [data-action="sync"]');
+  await expect(page.locator('#admin-os-mount')).toContainText(/Sincronizado|Fila local mantida/);
+});
+
+test('36 - Filtro de status da OS funciona por chips', async ({ page }) => {
+  await page.click('#btn-open-admin');
+  await page.click('.admin-nav-btn[data-admin="os"]');
+  await page.evaluate(() => {
+    window.GARRA_ADMIN_WORKSPACE.createOs({ code: 'OS-CHIP-1', clientName: 'Cliente A' });
+    window.GARRA_ADMIN_WORKSPACE.createOs({ code: 'OS-CHIP-2', clientName: 'Cliente B' });
+    const os = window.GARRA_ADMIN_WORKSPACE.listOs().find((item) => item.code === 'OS-CHIP-1');
+    window.GARRA_ADMIN_WORKSPACE.advanceOs(os.id);
+    window.GARRA_ADMIN_WORKSPACE.refreshAll();
+  });
+  await page.click('#admin-os-status-chips [data-os-status="agendada"]');
+  const cards = page.locator('#admin-os-list .os-card');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('OS-CHIP-1');
+  await page.click('#admin-os-status-chips [data-os-status=""]');
+  await expect(cards).toHaveCount(2);
 });

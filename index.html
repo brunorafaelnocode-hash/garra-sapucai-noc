@@ -279,6 +279,7 @@
   <script src="./app.js"></script>
   <script src="./auth.js" type="module"></script>
   <script src="./admin.js" defer></script>
+  <script src="./admin-workspace.js" defer></script>
   <script type="module">
     import { createGarraWorkspace } from "./ops-workspace.js";
 
@@ -387,12 +388,14 @@
     // Monta o workspace operacional real (OS, Frota, Comercial, Financeiro, Sync)
     const opsHost = document.getElementById("garra-ops-controls");
     if (opsHost) {
-      createGarraWorkspace({
+      const workspace = createGarraWorkspace({
         tenantId: "garra-sapucai",
         supabaseUrl: window.GARRA_SUPABASE_URL || "",
         supabaseAnonKey: window.GARRA_SUPABASE_ANON_KEY || "",
         accessToken: ""
-      }).renderInto(opsHost);
+      });
+      workspace.renderInto(opsHost);
+      window.GARRA_OPS_WORKSPACE = workspace;
     }
   </script>
   <!-- PAINEL ADMINISTRATIVO EM TELA INTEIRA -->
@@ -436,6 +439,7 @@
         </div>
         <button id="admin-close" type="button" class="garra-btn">Voltar ao Início</button>
       </header>
+      <div id="admin-toolbar" class="admin-toolbar admin-toolbar-global" aria-label="Barra de ferramentas administrativa"></div>
 
       <div class="garra-admin-content">
         <section id="admin-visao" class="admin-panel admin-active" aria-labelledby="admin-section-title">
@@ -466,7 +470,15 @@
         <section id="admin-os" class="admin-panel" aria-labelledby="admin-os-title">
           <div class="card">
             <h3 id="admin-os-title">Ordens de Serviço (OS)</h3>
-            <p class="admin-intro">Fila offline-first e OS do workspace de campo.</p>
+            <p class="admin-intro">Ciclo de vida completo: aberta &#8594; agendada &#8594; em execução &#8594; concluída &#8594; faturada, com gaveta de detalhes e integração automática com frota, comercial e financeiro.</p>
+            <div id="admin-os-kpis" class="os-kpi-grid"></div>
+            <div id="admin-os-form" class="hidden"></div>
+            <div id="admin-os-status-chips" class="admin-toolbar admin-chip-row" aria-label="Filtrar por status da OS"></div>
+            <div id="admin-os-list" class="os-card-grid"></div>
+          </div>
+          <div class="card">
+            <h3>Workspace de campo (fila offline-first)</h3>
+            <p class="admin-intro">Registros sincronizados por <code>client_sync_id</code> vindos do módulo de campo.</p>
             <div id="admin-os-mount"></div>
           </div>
         </section>
@@ -517,6 +529,8 @@
         </section>
       </div>
     </main>
+    <div id="admin-drawer-backdrop" class="admin-drawer-backdrop hidden" aria-hidden="true"></div>
+    <aside id="admin-drawer" class="admin-drawer" aria-hidden="true" aria-label="Detalhes da OS"></aside>
   </div>
 
   <!-- MODAL DE CADASTRO / EDICAO DE PONTO CFTV -->
